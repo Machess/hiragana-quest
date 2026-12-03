@@ -66,6 +66,11 @@ export class Session {
     this.coinPill.classList.remove('bump'); void this.coinPill.offsetWidth; this.coinPill.classList.add('bump');
     setTimeout(() => A.clink(), 250);
   }
+  // Koban paid (a hint): the counter goes down with a soft bump.
+  spent() {
+    this.coinPill.querySelector('b').textContent = balance(this.p);
+    this.coinPill.classList.remove('bump'); void this.coinPill.offsetWidth; this.coinPill.classList.add('bump');
+  }
   // prof: who answered (two-player Karuta credits the winner; a guest earns nothing).
   correct(h, prof = this.p) {
     if (prof) { const n = countAnswer(prof); if (prof === this.p) this.earned(n); }

@@ -7,6 +7,7 @@ import * as S from '../store.js';
 import { record, lookalikesOf, shuffle } from '../learn.js';
 import { guard, calm } from '../session.js';
 import { SCENES } from './scenes.js';
+import { balance, spend } from '../wardrobe.js';
 
 const W = 1280 / 1600;                      // picture coordinates → screen
 const FONTS = ['brush', 'brush', 'klee', 'rounded'];
@@ -70,6 +71,7 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
   });
   const hintBtn = el('button', { class: 'hint-lantern', 'aria-label': 'Lantern hint' }, '🏮');
   const spot = el('div', { class: 'lantern-light' });
+  const menu = el('div', { class: 'hint-menu' });
   const bub = el('div', { class: 'bubble hide-bubble' }, ...said('dorekana', 'Ninja Mochi hid some hiragana. Find them all!'));
   // The "find" list and the lantern sit in the top bar (in place of the stones), so nothing
   // covers the painting.
@@ -80,7 +82,8 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
   s.stones.style.display = 'none';
   const v = s.view('hidden-game',
     el('img', { class: 'painting', src: scene.img, alt: scene.name, draggable: 'false' }),
-    layer, spot, bub);
+    layer, spot, bub, menu);
+  v.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && e.target !== hintBtn) closeMenu(); });
   v.dataset.scene = scene.id;
   A.say('dorekana', { lead: 500 });
   let bubTimer = setTimeout(() => bub.classList.add('away'), 4200);
@@ -90,17 +93,45 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
   if (targets.length > 6) findLabel.textContent = `Find · ${left} left`;
   let lastFind = performance.now();
   const missed = new Set();
-  hintBtn.onclick = () => {
+  // Hints cost koban: a lantern lights up the area of one still hidden; paying a bit more
+  // shows exactly where it is. Both point at the same hiragana until it's found.
+  let hinted = null;
+  const AREA = 2, EXACT = 5;
+  const closeMenu = () => menu.classList.remove('open');
+  const hintTarget = () => {
     const rest = items.filter((i) => i.target && !i.found);
-    if (!rest.length) return;
-    const it = rest[Math.floor(Math.random() * rest.length)];
-    // Light up roughly where it is (not exactly on it), then fade.
+    if (hinted && !hinted.found) return hinted;
+    hinted = rest[Math.floor(Math.random() * rest.length)] || null;
+    return hinted;
+  };
+  const lightArea = (it) => {
     const dx = (Math.random() - 0.5) * 70, dy = (Math.random() - 0.5) * 70;
     spot.style.setProperty('--lx', `${it.spot.x * W + dx}px`);
     spot.style.setProperty('--ly', `${it.spot.y * W + dy}px`);
     spot.classList.remove('on'); void spot.offsetWidth; spot.classList.add('on');
+  };
+  const option = (icon, label, cost, fn) => {
+    const ok = balance(p) >= cost;
+    const b = el('button', { class: 'hint-opt', disabled: !ok }, el('span', { class: 'hint-ico' }, icon),
+      el('span', { class: 'hint-txt' }, label, el('small', {}, ok ? `${cost} koban` : `needs ${cost} koban`)));
+    b.onclick = () => {
+      const it = hintTarget();
+      if (!it || !spend(p, cost)) return;
+      s.spent();
+      A.clink();
+      closeMenu();
+      fn(it);
+    };
+    return b;
+  };
+  hintBtn.onclick = () => {
+    if (menu.classList.contains('open')) { closeMenu(); return; }
     hintBtn.classList.remove('nudge');
-    A.chime(0);
+    menu.replaceChildren(
+      el('div', { class: 'hint-head' }, 'Stuck? You have ', el('b', {}, String(balance(p))), ' koban'),
+      option('🏮', 'Light up the area', AREA, (it) => { lightArea(it); A.chime(0); }),
+      option('🔍', 'Show me exactly', EXACT, (it) => { it.el.classList.add('reveal'); A.chime(1); }));
+    menu.classList.add('open');
   };
   const nudge = setInterval(() => { if (performance.now() - lastFind > 40000) hintBtn.classList.add('nudge'); }, 5000);
   try {
@@ -110,9 +141,11 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
         if (it.target) {
           it.found = true;
           lastFind = performance.now();
+          const shown = it.el.classList.contains('reveal');
+          it.el.classList.remove('reveal');
           it.el.classList.add('found');
           hintBtn.classList.remove('nudge');
-          s.correct(it.h);
+          if (shown) s.practise(it.h); else s.correct(it.h);    // a shown one doesn't earn koban back
           record(p, it.h, 'read', true, 0.06);
           A.sayKana(it.h, { interrupt: true });
           const chip = chips.find((c) => c.h === it.h);

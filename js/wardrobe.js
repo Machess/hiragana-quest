@@ -30,6 +30,13 @@ export function addCoins(p, n) {
   return n;
 }
 export const balance = (p) => p.coins || 0;
+// Pay koban (for a hint). Returns false if there isn't enough.
+export function spend(p, n) {
+  if (balance(p) < n) return false;
+  p.coins -= n;
+  save();
+  return true;
+}
 
 // ---------------- The catalogue ----------------
 // name: shown in hiragana (characters the child hasn't met are dimmed); voice: audio/wardrobe/<id>.mp3
