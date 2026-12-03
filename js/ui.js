@@ -1,6 +1,6 @@
 // Small DOM helpers, the Mochi mascot, trophies, celebrations.
 import { settings } from './store.js';
-import { palette, hatLayer, heldLayer, reactionOf, celebrationOf } from './wardrobe.js';
+import { palette, hatLayer, heldLayer, reactionOf, celebrationOf, costumeOf } from './wardrobe.js';
 import { LINES } from './lines.js';
 
 // Speech-bubble content for one of Mochi's lines: the Japanese she says, then the English.
@@ -73,10 +73,45 @@ let LOOK = null;
 export function setLook(look) { LOOK = look || null; }
 export const currentLook = () => LOOK;
 
+// Costume pieces (viewBox 0 0 120 120). back: behind the body; front: on top of it.
+const NINJA = { body: '#2c3a5c', line: '#1d2742', ear: '#1d2742' };
+const COSTUME = {
+  'k-ninja': {
+    front: (pal) => `<path d="M40 80 L60 98 L80 80" stroke="#3d4f78" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="23" y="46" width="74" height="24" rx="12" fill="${pal.eyeBand}"/>
+      <rect x="22" y="39" width="76" height="7" rx="3.5" fill="#e4572e"/>
+      <g class="nj-tails"><path d="M96 42 Q108 36 116 40 Q108 42 98 46 Z" fill="#e4572e"/><path d="M96 44 Q106 50 112 58 Q104 54 96 47 Z" fill="#c94458"/></g>`,
+  },
+  'k-samurai': {
+    back: () => `<g><path d="M98 112 L114 42" stroke="#a8774a" stroke-width="6" stroke-linecap="round"/><ellipse cx="102" cy="96" rx="7" ry="3" fill="#3b3355" transform="rotate(-16 102 96)"/></g>`,
+    front: () => `<path d="M24 92 C40 86 80 86 96 92 L96 100 C80 108 40 108 24 100 Z" fill="#3f5f9e"/>
+      <path d="M26 97 C42 92 78 92 94 97" stroke="#e8b923" stroke-width="1.6" fill="none"/>
+      <g fill="#c94458" stroke="#8f2a3c" stroke-width="1.2"><rect x="9" y="72" width="16" height="24" rx="3" transform="rotate(12 17 84)"/><rect x="95" y="72" width="16" height="24" rx="3" transform="rotate(-12 103 84)"/></g>
+      <path d="M11 80 h14 M11 87 h14 M96 80 h14 M96 87 h14" stroke="#e8b923" stroke-width="1.4"/>
+      <ellipse cx="60" cy="33" rx="8" ry="4.5" fill="#2b2a35"/><path d="M52 33 q-6 -6 -2 -10 q4 3 6 8" fill="#2b2a35"/><rect x="57" y="31" width="6" height="3" fill="#fff"/>
+      <path d="M36 47 l13 -2 M71 45 l13 2" stroke="#2b2a35" stroke-width="3.2" stroke-linecap="round"/>`,
+  },
+  'k-chef': {
+    front: () => `<path d="M18 90 C30 82 90 82 102 90 C102 104 86 110 60 110 C34 110 18 104 18 90 Z" fill="#fff" stroke="#d8d2c6" stroke-width="2"/>
+      <path d="M44 84 L60 100 L76 84" stroke="#2b3a67" stroke-width="3" fill="none"/>
+      <path d="M26 44 Q60 32 94 44 L95 50 Q60 38 25 50 Z" fill="#fff" stroke="#cfc8bb" stroke-width="1.2"/>
+      <path d="M36 41 l4 6 M48 38 l4 6 M60 37 l4 6 M72 38 l4 6 M84 41 l4 6" stroke="#9cc8e8" stroke-width="1.6"/>
+      <path d="M92 44 q8 -6 12 -1 q-5 3 -10 4 Z" fill="#fff" stroke="#cfc8bb" stroke-width="1.2"/>
+      <g class="ch-board"><rect x="90" y="100" width="28" height="8" rx="2" fill="#c9a57a" stroke="#8c6a44" stroke-width="1"/>
+        <g class="ch-knife"><rect x="113" y="91" width="4" height="9" rx="1" fill="#6b4a2f"/><path d="M113 92 L97 96 Q95 99 98 99 L113 97 Z" fill="#dfe6ee" stroke="#9aa3b2" stroke-width=".8"/></g></g>
+      <g class="ch-nigiri"><ellipse cx="104" cy="70" rx="10" ry="6" fill="#fff" stroke="#d8d2c6" stroke-width="1"/><path d="M94 68 Q104 58 114 68 Q104 64 94 68 Z" fill="#f28c6a"/></g>`,
+  },
+};
+
 export function mochiSVG(mood = 'idle', look = LOOK) {
-  const pal = palette(look);
+  const costume = costumeOf(look);
+  const C = COSTUME[costume] || {};
+  const pal = costume === 'k-ninja' ? { ...palette(look), ...NINJA, eyeBand: palette(look).body } : palette(look);
+  if (costume === 'k-samurai' && mood === 'idle') mood = 'calm';   // the samurai meditates
   const ink = '#3b3355';
-  const eyes = mood === 'sleepy'
+  const eyes = mood === 'calm'
+    ? `<path d="M38 59 q6 4 12 0 M70 59 q6 4 12 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+    : mood === 'sleepy'
     ? `<path d="M38 58 q6 5 12 0 M70 58 q6 5 12 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
     : mood === 'happy'
       ? `<path d="M38 60 q6 -8 12 0 M70 60 q6 -8 12 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
@@ -93,6 +128,7 @@ export function mochiSVG(mood = 'idle', look = LOOK) {
   const hat = hatLayer(look);
   return `<svg viewBox="0 0 120 120" class="mochi-svg" aria-hidden="true">
     <ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity=".08"/>
+    ${C.back ? C.back(pal) : ''}
     <g class="mochi-ears">
       <path d="M36 44 C26 10 34 2 42 6 C50 10 52 30 50 44 Z" fill="${pal.body}" stroke="${pal.line}" stroke-width="2"/>
       <path d="M40 38 C34 18 38 12 42 13 C46 15 47 28 46 38 Z" fill="${pal.ear}"/>
@@ -100,14 +136,21 @@ export function mochiSVG(mood = 'idle', look = LOOK) {
       <path d="M80 38 C86 18 82 12 78 13 C74 15 73 28 74 38 Z" fill="${pal.ear}"/>
     </g>
     <path d="M14 82 C14 50 34 36 60 36 C86 36 106 50 106 82 C106 104 86 110 60 110 C34 110 14 104 14 82 Z" fill="${pal.body}" stroke="${pal.line}" stroke-width="2.5"/>
-    <ellipse cx="32" cy="72" rx="8" ry="5" fill="${pal.cheek}" opacity=".75"/>
-    <ellipse cx="88" cy="72" rx="8" ry="5" fill="${pal.cheek}" opacity=".75"/>
-    ${eyes}${mouth}
-    ${/h-(straw|knit|detective|kabuto)/.test(hat) ? '' : `<path d="M52 40 q8 -8 16 0" stroke="#7fb069" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${costume === 'k-ninja' ? C.front(pal) : `<ellipse cx="32" cy="72" rx="8" ry="5" fill="${pal.cheek}" opacity=".75"/>
+    <ellipse cx="88" cy="72" rx="8" ry="5" fill="${pal.cheek}" opacity=".75"/>`}
+    ${eyes}${costume === 'k-ninja' ? '' : mouth}
+    ${costume || /h-(straw|knit|detective|kabuto)/.test(hat) ? '' : `<path d="M52 40 q8 -8 16 0" stroke="#7fb069" stroke-width="5" fill="none" stroke-linecap="round"/>
     <circle cx="60" cy="34" r="4.5" fill="#7fb069"/>`}
+    ${costume && costume !== 'k-ninja' ? C.front(pal) : ''}
     ${hat}${heldLayer(look)}
     ${mood === 'sleepy' ? '<text x="92" y="30" font-size="16" fill="#8a8fb3" font-family="sans-serif">z</text><text x="102" y="18" font-size="12" fill="#8a8fb3" font-family="sans-serif">z</text>' : ''}
   </svg>`;
+}
+
+// A puff of smoke (four soft circles that grow and fade).
+function smoke() {
+  return el('span', { class: 'smoke' }, ...[[-22, 10], [20, 6], [0, -14], [-6, 22]].map(([x, y], i) =>
+    el('i', { style: { '--x': `${x}%`, '--y': `${y}%`, animationDelay: `${i * 0.06}s` } })));
 }
 
 // mochi(mood, size, look?) — look defaults to the current player's.
@@ -115,13 +158,35 @@ export function mochi(mood = 'idle', size = 'md', look) {
   const m = el('div', { class: `mochi mochi-${size} mood-${mood}` });
   let current = mood;
   const lk = () => (look === undefined ? LOOK : look);
-  const draw = (md) => { m.className = `mochi mochi-${size} mood-${md}`; m.innerHTML = mochiSVG(md, lk()); };
+  const draw = (md) => {
+    const k = costumeOf(lk());
+    m.className = `mochi mochi-${size} mood-${md}${k ? ` ${k}` : ''}${reduced() ? ' still' : ''}`;
+    m.innerHTML = mochiSVG(md, lk());
+  };
   draw(mood);
+  // Costume entrances: the ninja appears out of smoke, the chef rolls in, the samurai is simply there.
+  const k0 = costumeOf(lk());
+  if (k0 && size !== 'sm' && size !== 'card' && !reduced()) {
+    m.classList.add('enter');
+    if (k0 === 'k-ninja') m.append(smoke());
+    setTimeout(() => { m.classList.remove('enter'); m.querySelectorAll('.smoke').forEach((x) => x.remove()); }, 1400);
+  }
   m.setMood = (md) => { current = md; draw(md); };
   m.setLook = (l) => { look = l; draw(current); };
   // The player's chosen reaction (default: a happy hop).
   m.react = (forced) => {
     if (reduced()) return;
+    const k = !forced && costumeOf(lk());
+    if (k) {
+      // The costume's own move: vanish in smoke and pop back / a calm nod / hold up a nigiri.
+      const cls = { 'k-ninja': 'vanish', 'k-samurai': 'nod', 'k-chef': 'serve' }[k];
+      ['vanish', 'nod', 'serve'].forEach((c) => m.classList.remove(c));
+      void m.offsetWidth;
+      m.classList.add(cls);
+      if (k === 'k-ninja') { const sm = smoke(); m.append(sm); setTimeout(() => sm.remove(), 1400); }
+      setTimeout(() => m.classList.remove(cls), 1700);
+      return;
+    }
     const r = forced || reactionOf(lk());
     const anim = { 'r-hop': 'hop', 'r-jump': 'jump', 'r-jiggle': 'jiggle', 'r-spin': 'spin', 'r-bow': 'bow', 'r-wink': 'hop', 'r-sparkle': 'hop' }[r] || 'hop';
     ['hop', 'jump', 'jiggle', 'spin', 'bow'].forEach((c) => m.classList.remove(c));

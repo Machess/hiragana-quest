@@ -10,6 +10,8 @@ import {
 } from './learn.js';
 import { Session, ExitError, planAdventure, planLevel, finishSession } from './session.js';
 import { levelCheck } from './games/check.js';
+import { hidden } from './games/hidden.js';
+import { SCENES } from './games/scenes.js';
 import { showTown, townOpen, townReadyNow } from './town/town.js';
 import { meet, trace, listen, picwrite, dictation, writeOne } from './games/core.js';
 import { goldfish, memory, karuta } from './games/extra.js';
@@ -160,6 +162,9 @@ function showHome(greet = false) {
   const m = mochi('idle', 'lg');
   const n = introduced(p).length;
   const greeting = n === 0 ? `Hi ${p.name}! Ready to learn your first hiragana?` : `Welcome back, ${p.name}!`;
+  // In a costume, Mochi says hello in character (にんにん！, みごと！, へい、らっしゃい！).
+  const k = W.lookOf(p).costume;
+  const hello = (k && W.item(k).line) || 'konnichiwa';
   const adv = el('button', { class: 'btn huge adventure' }, el('span', { html: icon('play') }), 'Adventure');
   adv.onclick = () => runAdventure();
   const tile = (label, emoji, fn, disabled) => {
@@ -171,7 +176,7 @@ function showHome(greet = false) {
     el('div', { class: 'topline' }, backBtn(showProfiles, 'Change player'),
       el('div', { class: 'who', style: { '--c': p.color } }, el('span', { class: 'avatar' }, p.avatar), p.name)),
     el('div', { class: 'home-body' },
-      el('div', { class: 'home-mochi' }, m, el('div', { class: 'bubble' }, ...(greet ? said('konnichiwa', greeting) : [greeting]))),
+      el('div', { class: 'home-mochi' }, m, el('div', { class: 'bubble' }, ...(greet ? said(hello, greeting) : [greeting]))),
       el('div', { class: 'home-actions' }, adv, adventurePreview(p),
         el('div', { class: 'home-tiles' },
           tile('Dojo', '🥋', showDojo, n < 1 && !S.settings().openAll),
@@ -194,8 +199,8 @@ function showHome(greet = false) {
     app.querySelector('.home-mochi').append(goal);
   }
   app.querySelector('.home-tile:nth-child(2) .emoji').classList.add('kana-tile');
-  if (greet) A.say('konnichiwa', { lead: 300 });
-  m.hop();
+  if (greet) A.say(hello, { lead: 300 });
+  if (!k) m.hop();
 }
 
 // ================= Path display =================
@@ -274,6 +279,7 @@ async function runStep(s, step, pool) {
     case 'picwrite': return picwrite(s, o);
     case 'dictation': return dictation(s, o);
     case 'memory': return memory(s, o);
+    case 'hidden': return hidden(s, o);
     case 'karuta': return karuta(s, { ...o, players: step.players || [{ profile: s.p, name: s.p.name, avatar: s.p.avatar }] });
     case 'detective': return detective(s, o);
     case 'spot': return spot(s, o);
@@ -461,6 +467,7 @@ const DOJO_GAMES = [
   { id: 'sushi', name: 'Sushi Train', emoji: '🍣', words: 1 },
   { id: 'river', name: 'Stepping Stones', emoji: '🪨', words: 1 },
   { id: 'memory', name: 'Memory', emoji: '🃏', pool: 2 },
+  { id: 'hidden', name: 'Hidden Hiragana', emoji: '🏮', pool: 2 },
   { id: 'karuta', name: 'Karuta', emoji: '🎴', pool: 4 },
 ];
 function dojoPool(p, sel) { return [...new Set([...introduced(p), ...sel])]; }
@@ -632,6 +639,7 @@ async function runDojoKaruta(players, sel) {
 // ================= Mochi's Dressing Room =================
 // Earn koban by learning, spend them on anything. Trying on is always free.
 const DEFAULTS = {
+  costume: { name: 'なし', en: 'no costume' },
   color: { name: 'しろ', en: 'classic' }, hat: { name: 'なし', en: 'no hat' }, item: { name: 'なし', en: 'nothing' },
   reaction: { name: 'ぴょこ', en: 'hop' }, celebration: { name: 'さくら', en: 'sakura petals' },
 };
@@ -651,6 +659,16 @@ function showDressingRoom(startCat = 'color', startId) {
   const tabs = el('div', { class: 'dr-tabs' });
   const grid = el('div', { class: 'dr-grid' });
   const purse = kobanPill(W.balance(p), 'big');
+  // Plain Mochi: everything off in one tap; all bought things stay in the wardrobe.
+  const plainBtn = el('button', { class: 'btn soft dr-plain' }, '🔄 Plain Mochi');
+  plainBtn.onclick = () => {
+    W.plain(p);
+    setLook(W.lookOf(p));
+    selected = null;
+    stageMochi.react('r-hop');
+    toast(el('span', {}, 'Back to plain Mochi. Everything you bought is still yours!'), 2200);
+    render();
+  };
 
   const preview = () => ({ ...W.lookOf(p), [cat]: selected });
   const sayName = (id) => (id ? A.play(`audio/wardrobe/${id}.mp3`, { interrupt: true }) : null);
@@ -673,7 +691,8 @@ function showDressingRoom(startCat = 'color', startId) {
         wearBtn.onclick = () => {
           if (it) W.wear(p, it.id); else W.takeOff(p, cat);
           setLook(W.lookOf(p));
-          stageMochi.react(); A.say('niau', { interrupt: true }); toast(el('span', {}, ...said('niau')), 1800);
+          const line = (it && it.line) || 'niau';
+          stageMochi.react(); A.say(line, { interrupt: true }); toast(el('span', {}, ...said(line)), 1800);
           render();
         };
         actions.append(wearBtn);
@@ -705,7 +724,8 @@ function showDressingRoom(startCat = 'color', startId) {
           if (!W.buy(p, it.id)) return;
           setLook(W.lookOf(p));
           A.clink(); A.chime(1); petals(16, it.cat === 'celebration' ? it.id : null);
-          stageMochi.react(); A.say('kawaii', { interrupt: true }); toast(el('span', {}, ...said('kawaii')), 1800);
+          const line = it.line || 'kawaii';
+          stageMochi.react(); A.say(line, { interrupt: true }); toast(el('span', {}, ...said(line)), 1800);
           render();
         } }, 'Buy!'))));
     overlay().append(box);
@@ -735,6 +755,8 @@ function showDressingRoom(startCat = 'color', startId) {
       if (cat === 'reaction') stageMochi.react(id || 'r-hop');
       else if (cat === 'celebration') petals(12, id || 'e-sakura');
       sayName(id);
+      // Costumes show off: their own move, their line and their celebration.
+      if (cat === 'costume' && it) { stageMochi.react(); A.say(it.line); petals(10, W.celebrationOf({ costume: id })); }
     });
     return b;
   }
@@ -747,13 +769,15 @@ function showDressingRoom(startCat = 'color', startId) {
       return t;
     }));
     grid.replaceChildren(card(null), ...W.ITEMS.filter((x) => x.cat === cat).map((x) => card(x.id)));
+    const lk = W.lookOf(p);
+    plainBtn.style.visibility = Object.values(lk).some(Boolean) ? 'visible' : 'hidden';
     renderStage();
   }
 
   screen('dressing',
     el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Mochi’s Dressing Room'), purse),
     el('div', { class: 'dr-body' },
-      el('div', { class: 'dr-stage' }, el('div', { class: 'dr-rug' }), stageMochi, nameRow, actions),
+      el('div', { class: 'dr-stage' }, el('div', { class: 'dr-rug' }), stageMochi, nameRow, actions, plainBtn),
       el('div', { class: 'dr-shop' }, tabs, grid,
         el('p', { class: 'small dr-how' }, 'Earn koban: 1 for every 5 right answers · 3 for each adventure · 1 for each path step · 5 for each ⭐ · 10 for a gold row'))));
   render();
@@ -778,10 +802,36 @@ function showTrophies() {
   const counts = [1, 2, 3].map((l) => Object.values(p.trophies).filter((x) => x === l).length);
   screen('trophies',
     el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, `${p.name}’s Trophy Room`),
+      (() => { const g = el('button', { class: 'btn soft gallery-btn' }, '🖼️ Gallery'); g.onclick = showGallery; return g; })(),
       el('div', { class: 'tcount' },
         el('span', { class: 'b' }, `● ${counts[0]}`), el('span', { class: 's' }, `● ${counts[1]}`), el('span', { class: 'g' }, `● ${counts[2]}`))),
     el('p', { class: 'hint-text' }, 'Bronze: Level 1 (meet & write) · Silver: Level 2 (hear & read) · Gold: Level 3 (use & mix)'),
     el('div', { class: 'shelves' }, ...shelves));
+}
+
+// The paintings from Hidden Hiragana: ones played show in colour, with the hiragana found there.
+function showGallery() {
+  const p = profile;
+  const g = p.gallery || {};
+  const frames = SCENES.map((sc) => {
+    const got = g[sc.id];
+    const f = el('button', { class: 'gallery-frame' + (got ? '' : ' unseen') },
+      el('img', { src: sc.img, alt: sc.name, loading: 'lazy' }),
+      el('span', { class: 'gallery-name' }, got ? sc.name : '?'),
+      got ? el('span', { class: 'gallery-found kana' }, got.found.join(' ')) : null);
+    if (got) f.onclick = () => {
+      const back = el('button', { class: 'btn big' }, 'Back');
+      back.onclick = showGallery;
+      screen('gallery-big', el('img', { class: 'gallery-big-img', src: sc.img, alt: sc.name }),
+        el('div', { class: 'gallery-caption' }, el('b', {}, sc.name), ` · found ${got.times} time${got.times > 1 ? 's' : ''} · `, el('span', { class: 'kana' }, got.found.join(' ')), back));
+    };
+    return f;
+  });
+  const n = SCENES.filter((sc) => g[sc.id]).length;
+  screen('gallery',
+    el('div', { class: 'topline' }, backBtn(showTrophies), el('h2', {}, 'Gallery'), el('span', { class: 'hint-text' }, `${n} of ${SCENES.length} paintings`)),
+    el('p', { class: 'hint-text' }, 'Find the hidden hiragana in a painting (Adventures and the Dojo) and it joins your gallery.'),
+    el('div', { class: 'gallery-grid' }, ...frames));
 }
 
 function showStamps() {

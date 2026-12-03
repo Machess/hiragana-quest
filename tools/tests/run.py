@@ -71,6 +71,11 @@ async def play_view(pg, seen):
     if kind == 'none': return kind
     if kind not in seen:
         seen.add(kind); await pg.wait_for_timeout(700); await shot(pg, kind)
+    if kind=='hidden-game':
+        await pg.wait_for_timeout(800)
+        n = await pg.locator('.hide-spot[data-t="1"]:not(.found)').count()
+        if n: await pg.locator('.hide-spot[data-t="1"]:not(.found)').first.click(force=True); await pg.wait_for_timeout(500)
+        return kind
     if kind=='meet':
         await pg.click('text=Let’s write it!')
     elif kind in ('trace','picwrite','dictation'):

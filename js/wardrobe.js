@@ -34,6 +34,7 @@ export const balance = (p) => p.coins || 0;
 // ---------------- The catalogue ----------------
 // name: shown in hiragana (characters the child hasn't met are dimmed); voice: audio/wardrobe/<id>.mp3
 export const CATS = [
+  { id: 'costume', name: 'Costumes', icon: '🥷' },
   { id: 'color', name: 'Colours', icon: '🎨' },
   { id: 'hat', name: 'Hats', icon: '🎩' },
   { id: 'item', name: 'Items', icon: '🏮' },
@@ -41,6 +42,10 @@ export const CATS = [
   { id: 'celebration', name: 'Celebrations', icon: '🎉' },
 ];
 export const ITEMS = [
+  // Costumes: a whole outfit with its own animations, voice and celebration. The big goal.
+  { id: 'k-ninja', cat: 'costume', name: 'にんじゃ', en: 'ninja', price: 400, line: 'c_ninja' },
+  { id: 'k-samurai', cat: 'costume', name: 'さむらい', en: 'samurai', price: 400, line: 'c_samurai' },
+  { id: 'k-chef', cat: 'costume', name: 'すしやさん', en: 'sushi chef', price: 400, line: 'c_chef' },
   // Colours: real Japanese sweets
   { id: 'c-sakura', cat: 'color', name: 'さくらもち', en: 'sakura mochi', price: 30 },
   { id: 'c-kusa', cat: 'color', name: 'くさもち', en: 'grass mochi', price: 30 },
@@ -79,7 +84,7 @@ export const ITEMS = [
 export const item = (id) => ITEMS.find((x) => x.id === id);
 export const owns = (p, id) => (p.owned || []).includes(id);
 
-export function lookOf(p) { return { color: null, hat: null, item: null, reaction: null, celebration: null, ...(p && p.look) }; }
+export function lookOf(p) { return { costume: null, color: null, hat: null, item: null, reaction: null, celebration: null, ...(p && p.look) }; }
 
 export function buy(p, id) {
   const it = item(id);
@@ -90,9 +95,19 @@ export function buy(p, id) {
   wear(p, id);
   return true;
 }
+// A costume replaces hats and held things (it has its own), and a hat or held thing takes the
+// costume off. Colours, reactions and celebrations stay as they are.
 export function wear(p, id) {
   const it = item(id);
-  p.look = { ...lookOf(p), [it.cat]: id };
+  const look = { ...lookOf(p), [it.cat]: id };
+  if (it.cat === 'costume') { look.hat = null; look.item = null; }
+  if (it.cat === 'hat' || it.cat === 'item') look.costume = null;
+  p.look = look;
+  save();
+}
+// Plain Mochi: back to the classic look. Everything bought stays owned.
+export function plain(p) {
+  p.look = {};
   save();
 }
 export function takeOff(p, cat) {
@@ -170,7 +185,10 @@ const HELD = {
     <rect x="109" y="95" width="10" height="3" rx="1" fill="#3b3355"/>`,
 };
 
-export const hatLayer = (look) => (look && look.hat && HATS[look.hat]) || '';
-export const heldLayer = (look) => (look && look.item && HELD[look.item]) || '';
+export const costumeOf = (look) => (look && look.costume) || null;
+export const hatLayer = (look) => (costumeOf(look) ? '' : (look && look.hat && HATS[look.hat]) || '');
+export const heldLayer = (look) => (costumeOf(look) ? '' : (look && look.item && HELD[look.item]) || '');
 export const reactionOf = (look) => (look && look.reaction) || 'r-hop';
-export const celebrationOf = (look) => (look && look.celebration) || 'e-sakura';
+// A costume brings its own celebration: ninja leaves, samurai sakura, sushi for the chef.
+const COSTUME_CELEBRATION = { 'k-ninja': 'e-konoha', 'k-samurai': 'e-sakura', 'k-chef': 'e-sushi' };
+export const celebrationOf = (look) => COSTUME_CELEBRATION[costumeOf(look)] || (look && look.celebration) || 'e-sakura';

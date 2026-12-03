@@ -195,7 +195,7 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
     steps.push({ type: pick(['listen', 'goldfish']), boost: u.chars, pool: near, count: 6 });
     steps.push({ type: pick(['detective', 'spot']), boost: u.chars, pool: near, count: 5 });
     steps.push({ type: 'trace', only: u.chars, pool: u.chars, count: u.chars.length });
-    steps.push(near.length >= 3 ? { type: pick(['memory', 'detective', 'goldfish']), boost: u.chars, pool: near, count: 5 } : { type: 'listen', boost: u.chars, pool: near, count: 5 });
+    steps.push(near.length >= 3 ? { type: pick(['memory', 'detective', 'goldfish', 'hidden', 'hidden']), boost: u.chars, pool: near, count: 5 } : { type: 'listen', boost: u.chars, pool: near, count: 5 });
   } else {
     const words = playableWords(known, { max: 4 }).filter((w) => u.chars.some((h) => w.w.includes(h)));
     steps.push({ type: pick(['picwrite', 'dictation']), only: u.chars, pool: known, count: 3 });

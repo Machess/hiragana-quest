@@ -236,6 +236,8 @@ const LOOKALIKE = [
   ['は', 'ほ', 'け'], ['る', 'ろ'], ['い', 'り', 'こ'], ['こ', 'に'], ['う', 'つ', 'ら'],
   ['く', 'へ', 'し'], ['た', 'な'], ['ま', 'も', 'よ'], ['す', 'お'], ['そ', 'て'],
 ];
+// Hiragana that are easy to mix up with h (あ → お, め, ぬ …).
+export const lookalikesOf = (h) => [...new Set(LOOKALIKE.filter((g) => g.includes(h)).flat())].filter((x) => x !== h);
 export function lookalikePairs(pool, only = null) {
   const set = new Set(pool);
   const out = new Map();
