@@ -886,7 +886,7 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .hide-spot.found .hide-ch { animation: hop .5s ease; }
 .hide-spot.nope { animation: shake .4s ease; }
 .find-bar { flex: 1; display: flex; gap: 10px; align-items: center; justify-content: center; }
-.find-label { font-weight: 800; font-size: 20px; color: var(--ink-soft); }
+.find-label { white-space: nowrap; font-weight: 800; font-size: 20px; color: var(--ink-soft); }
 .find-chip { display: flex; align-items: center; gap: 8px; height: 58px; box-shadow: var(--shadow); padding: 0 14px; border-radius: 16px; border: none; background: var(--card); color: var(--ink); font: inherit; }
 .find-chip .kana { font-size: 34px; }
 .find-chip.done { background: #dff2e3; }
@@ -953,3 +953,11 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .dr-name { row-gap: 2px; }
 .dr-name .speaker { width: 60px; height: 60px; flex: none; }
 .dr-name .iname { font-size: 40px; }
+/* Hidden hiragana: a long list scrolls; chips get smaller when there are many */
+.find-chips { display: flex; gap: 8px; overflow-x: auto; max-width: 600px; padding: 4px 2px; scrollbar-width: none; }
+.find-chips::-webkit-scrollbar { display: none; }
+.find-bar.many .find-chip { height: 52px; padding: 0 8px; gap: 4px; flex: none; }
+.find-bar.many .find-chip .kana { font-size: 28px; }
+.find-bar.many .chip-dots i { width: 9px; height: 9px; }
+.find-chip.done { opacity: .55; }
+.hide-ch.blend { text-shadow: 0 0 6px rgba(255, 255, 255, .25); }

@@ -12,19 +12,21 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(600)
         await pg.click('text=New player'); await pg.fill('.name-input', 'Ren'); await pg.click('text=Start!'); await pg.wait_for_timeout(800)
         await pg.evaluate("""() => { const st = JSON.parse(localStorage.getItem('hiraganaQuest.v1'));
-          const p = st.profiles[0]; 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめも'.split('').forEach((h) => p.chars[h] = { step: 4, prog: 0, cnt: {}, intro: 1, last: Date.now() - 864e5, hear: .5, read: .5, write: .5 });
+          const p = st.profiles[0]; 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('').forEach((h) => p.chars[h] = { step: 4, prog: 0, cnt: {}, intro: 1, last: Date.now() - 864e5, hear: .5, read: .5, write: .5 });
           localStorage.setItem('hiraganaQuest.v1', JSON.stringify(st)); }""")
         await pg.reload(); await pg.wait_for_timeout(900)
-        for rnd, sel in enumerate(['あいうえお', 'ぬめね', 'さきち', 'はほけ', 'たな']):
+        ALL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
+        for rnd, sel in enumerate([ALL, 'ぬめね', 'あいうえおかき', 'は', 'たな', 'さしす']):
             await pg.click('text=Dojo'); await pg.wait_for_timeout(300); await pg.click('text=Clear')
             for h in sel: await pg.locator(f'.chart-cell[data-h="{h}"]').click()
             await pg.locator('.dojo-tile', has_text='Hidden Hiragana').click()
             await pg.locator('.view.hidden-game').wait_for(state='attached'); await pg.wait_for_timeout(1200)
             if rnd == 0: print(await pg.evaluate("(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return q + ' none'; const b = e.getBoundingClientRect(); return q + ' ' + Math.round(b.width) + 'x' + Math.round(b.height) + ' ' + getComputedStyle(e).display; }; return [r('.game-screen'), r('.stage'), r('.view.hidden-game'), r('.painting')].join(' | '); })()"))
             scene = await pg.evaluate("document.querySelector('.view.hidden-game').dataset.scene")
-            info = await pg.evaluate("[...document.querySelectorAll('.hide-spot')].map(b => b.dataset.h + (b.dataset.t === '1' ? '' : '*')).join(' ')")
-            print(rnd, scene, 'spots:', info)
-            await pg.screenshot(path=f'/home/claude/test/shots/hidden-{scene}.png')
+            info = await pg.evaluate("[...document.querySelectorAll('.hide-spot')].map(b => b.dataset.h + (b.dataset.t === '1' ? '' : '*')).join('')")
+            tg = await pg.evaluate("new Set([...document.querySelectorAll('.hide-spot[data-t=\"1\"]')].map(b => b.dataset.h)).size")
+            print(rnd, scene, 'chosen', len(sel), '-> different targets', tg, '| spots', len(info.replace('*','')), info)
+            await pg.screenshot(path=f'/home/claude/test/shots/hidden-r{rnd}.png')
             dec = pg.locator('.hide-spot[data-t="0"]')
             if await dec.count(): await dec.first.click(force=True); await pg.wait_for_timeout(700)
             if rnd == 0:

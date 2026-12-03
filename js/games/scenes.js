@@ -5,88 +5,273 @@
 // ink: colour of the character; s: size; r: tilt in degrees; o: opacity.
 export const SCENES = [
   { id: 'fuji', name: 'Fuji and the waves', img: 'img/paintings/fuji.webp', spots: [
-    { x: 315, y: 548, s: 58, kind: 'sign', ink: '#3b2a1a' },                 // hanging sign
-    { x: 187, y: 610, s: 44, kind: 'sign', ink: '#b3402f' },                 // lantern left
-    { x: 440, y: 613, s: 44, kind: 'sign', ink: '#b3402f' },                 // lantern right
-    { x: 1152, y: 612, s: 88, kind: 'sign', ink: '#2b3a67' },                // big sail
-    { x: 828, y: 580, s: 46, kind: 'sign', ink: '#2b3a67' },                 // left sail
-    { x: 1440, y: 574, s: 40, kind: 'sign', ink: '#2b3a67' },                // right sail
-    { x: 1460, y: 150, s: 52, kind: 'sign', ink: '#9b3a2e' },                // cartouche
-    { x: 470, y: 352, s: 44, kind: 'blend', ink: '#c9876a', r: -8, o: 0.85 }, // cloud left
-    { x: 1500, y: 330, s: 44, kind: 'blend', ink: '#cf8f6c', r: 6, o: 0.85 }, // cloud right
-    { x: 1270, y: 450, s: 50, kind: 'blend', ink: '#22406f', r: 4, o: 0.9 },  // mountain
-    { x: 300, y: 905, s: 52, kind: 'blend', ink: '#3d3a3c', r: 12, o: 0.85 }, // rocks
-    { x: 690, y: 765, s: 48, kind: 'blend', ink: '#183766', r: -8, o: 0.9 },  // water
-    { x: 760, y: 235, s: 42, kind: 'blend', ink: '#6f98b8', r: 8, o: 0.9 },   // sky
-    { x: 1490, y: 905, s: 50, kind: 'blend', ink: '#6f8fb3', r: -10, o: 0.95 }, // foam
+    { x: 315, y: 548, s: 58, kind: 'sign', ink: '#3b2a1a' },
+    { x: 187, y: 610, s: 44, kind: 'sign', ink: '#b3402f' },
+    { x: 440, y: 613, s: 44, kind: 'sign', ink: '#b3402f' },
+    { x: 1152, y: 612, s: 88, kind: 'sign', ink: '#2b3a67' },
+    { x: 828, y: 580, s: 46, kind: 'sign', ink: '#2b3a67' },
+    { x: 1440, y: 574, s: 40, kind: 'sign', ink: '#2b3a67' },
+    { x: 1460, y: 150, s: 52, kind: 'sign', ink: '#9b3a2e' },
+    { x: 470, y: 352, s: 48, kind: 'blend', ink: '#9c5f00', r: -8 },
+    { x: 1500, y: 330, s: 48, kind: 'blend', ink: '#9a6200', r: 6 },
+    { x: 1270, y: 450, s: 50, kind: 'blend', ink: '#edf5f7', r: 4 },
+    { x: 300, y: 905, s: 52, kind: 'blend', ink: '#f3f2f0', r: 12 },
+    { x: 690, y: 765, s: 48, kind: 'blend', ink: '#ecf5f7', r: -8 },
+    { x: 760, y: 235, s: 48, kind: 'blend', ink: '#3a5846', r: 8 },
+    { x: 1490, y: 905, s: 50, kind: 'blend', ink: '#9b6200', r: -10 },
+    { x: 1210, y: 267, s: 48, kind: 'blend', ink: '#37584f', r: -6 },
+    { x: 886, y: 321, s: 48, kind: 'blend', ink: '#3b5741', r: -10 },
+    { x: 1318, y: 339, s: 48, kind: 'blend', ink: '#47593c', r: 6 },
+    { x: 922, y: 213, s: 48, kind: 'blend', ink: '#39594a' },
+    { x: 1444, y: 249, s: 48, kind: 'blend', ink: '#38584c', r: -2 },
+    { x: 1300, y: 213, s: 48, kind: 'blend', ink: '#355953' },
+    { x: 1552, y: 249, s: 48, kind: 'blend', ink: '#38564b', r: 10 },
+    { x: 652, y: 213, s: 48, kind: 'blend', ink: '#395847', r: 7 },
+    { x: 364, y: 303, s: 48, kind: 'blend', ink: '#43583b', r: -8 },
+    { x: 1012, y: 285, s: 48, kind: 'blend', ink: '#3e593c', r: -9 },
+    { x: 976, y: 609, s: 48, kind: 'blend', ink: '#ade2f8', r: -3 },
+    { x: 1102, y: 249, s: 48, kind: 'blend', ink: '#395846', r: -10 },
+    { x: 706, y: 357, s: 48, kind: 'blend', ink: '#9b6200', r: 7 },
+    { x: 1318, y: 609, s: 48, kind: 'blend', ink: '#aae2f9', r: 8 },
+    { x: 220, y: 249, s: 48, kind: 'blend', ink: '#575d38', r: 9 },
+    { x: 580, y: 339, s: 48, kind: 'blend', ink: '#4b5a39' },
+    { x: 1174, y: 429, s: 48, kind: 'blend', ink: '#daeef5', r: -3 },
+    { x: 1552, y: 609, s: 48, kind: 'blend', ink: '#bee6f5', r: 4 },
+    { x: 742, y: 897, s: 48, kind: 'blend', ink: '#9e6400', r: -4 },
+    { x: 796, y: 771, s: 48, kind: 'blend', ink: '#c3e7f3', r: 8 },
+    { x: 1444, y: 465, s: 48, kind: 'blend', ink: '#dfeff5', r: -9 },
+    { x: 1048, y: 429, s: 48, kind: 'blend', ink: '#d5ecf5', r: -2 },
+    { x: 1012, y: 825, s: 48, kind: 'blend', ink: '#c6e7f3', r: -9 },
+    { x: 724, y: 501, s: 48, kind: 'blend', ink: '#203c42', r: -6 },
+    { x: 598, y: 447, s: 48, kind: 'blend', ink: '#8c3d05', r: 3 },
+    { x: 1156, y: 879, s: 48, kind: 'blend', ink: '#d3ecf4', r: -6 },
+    { x: 742, y: 627, s: 48, kind: 'blend', ink: '#c8e8f2', r: 5 },
+    { x: 490, y: 501, s: 48, kind: 'blend', ink: '#c0e1e0', r: -3 },
+    { x: 76, y: 609, s: 48, kind: 'blend', ink: '#e7e0d8', r: 5 },
+    { x: 922, y: 429, s: 48, kind: 'blend', ink: '#d7ecf5', r: -9 },
+    { x: 1390, y: 681, s: 48, kind: 'blend', ink: '#c7e8f4', r: 2 },
+    { x: 220, y: 753, s: 48, kind: 'blend', ink: '#4a2a13', r: -4 },
+    { x: 1408, y: 375, s: 48, kind: 'blend', ink: '#9b5d00', r: 3 },
+    { x: 1552, y: 735, s: 48, kind: 'blend', ink: '#9d6600', r: -2 },
+    { x: 130, y: 843, s: 48, kind: 'blend', ink: '#4f3521', r: 6 },
+    { x: 616, y: 645, s: 48, kind: 'blend', ink: '#cbe8f3', r: 7 },
+    { x: 1264, y: 699, s: 48, kind: 'blend', ink: '#c9e9ea', r: 2 },
+    { x: 796, y: 393, s: 48, kind: 'blend', ink: '#9a5f00', r: -5 },
   ] },
   { id: 'festival', name: 'Temple festival', img: 'img/paintings/festival.webp', spots: [
-    { x: 482, y: 405, s: 62, kind: 'sign', ink: '#2b2a35' },                 // banner left, top
-    { x: 482, y: 560, s: 62, kind: 'sign', ink: '#b3402f' },                 // banner left, low
-    { x: 607, y: 470, s: 52, kind: 'sign', ink: '#2b2a35' },                 // banner right
-    { x: 125, y: 752, s: 34, kind: 'sign', ink: '#3b2a1a' },                 // ema plaques
+    { x: 482, y: 405, s: 62, kind: 'sign', ink: '#2b2a35' },
+    { x: 482, y: 560, s: 62, kind: 'sign', ink: '#b3402f' },
+    { x: 607, y: 470, s: 52, kind: 'sign', ink: '#2b2a35' },
+    { x: 125, y: 752, s: 34, kind: 'sign', ink: '#3b2a1a' },
     { x: 255, y: 752, s: 34, kind: 'sign', ink: '#3b2a1a' },
     { x: 188, y: 857, s: 34, kind: 'sign', ink: '#3b2a1a' },
     { x: 317, y: 857, s: 34, kind: 'sign', ink: '#3b2a1a' },
-    { x: 1350, y: 492, s: 36, kind: 'sign', ink: '#b3402f' },                // lanterns
+    { x: 1350, y: 492, s: 36, kind: 'sign', ink: '#b3402f' },
     { x: 1570, y: 638, s: 36, kind: 'sign', ink: '#b3402f' },
     { x: 1282, y: 668, s: 34, kind: 'sign', ink: '#b3402f' },
-    { x: 1180, y: 652, s: 44, kind: 'sign', ink: '#fbe6c4', o: 0.95 },       // red noren
-    { x: 1452, y: 612, s: 44, kind: 'sign', ink: '#e9eef8', o: 0.95 },       // blue noren
-    { x: 870, y: 180, s: 44, kind: 'blend', ink: '#4a68aa', r: 8, o: 0.9 },   // evening sky
-    { x: 790, y: 245, s: 38, kind: 'blend', ink: '#c27a3c', r: -6, o: 0.9 },  // cloud
-    { x: 330, y: 470, s: 42, kind: 'blend', ink: '#b2502e', r: 6, o: 0.85 },  // sunset
-    { x: 1010, y: 925, s: 52, kind: 'blend', ink: '#a68a64', r: 10, o: 0.9 }, // stone path
-    { x: 455, y: 905, s: 46, kind: 'blend', ink: '#4f4656', r: -10, o: 0.85 }, // rock
+    { x: 1180, y: 652, s: 44, kind: 'sign', ink: '#fbe6c4', o: 0.95 },
+    { x: 1452, y: 612, s: 44, kind: 'sign', ink: '#e9eef8', o: 0.95 },
+    { x: 870, y: 180, s: 48, kind: 'blend', ink: '#eceff5', r: 8 },
+    { x: 790, y: 245, s: 48, kind: 'blend', ink: '#7a3500', r: -6 },
+    { x: 330, y: 470, s: 48, kind: 'blend', ink: '#731000', r: 6 },
+    { x: 1010, y: 925, s: 52, kind: 'blend', ink: '#7d3b00', r: 10 },
+    { x: 455, y: 905, s: 48, kind: 'blend', ink: '#f5f0ef', r: -10 },
+    { x: 1498, y: 879, s: 48, kind: 'blend', ink: '#631804', r: 6 },
+    { x: 688, y: 357, s: 48, kind: 'blend', ink: '#741f00', r: -4 },
+    { x: 580, y: 231, s: 48, kind: 'blend', ink: '#f3f0f4', r: 10 },
+    { x: 1390, y: 861, s: 48, kind: 'blend', ink: '#621704', r: 3 },
+    { x: 382, y: 375, s: 48, kind: 'blend', ink: '#752200', r: 10 },
+    { x: 1156, y: 825, s: 48, kind: 'blend', ink: '#6c1c00' },
+    { x: 1084, y: 249, s: 48, kind: 'blend', ink: '#3d252b', r: -8 },
+    { x: 1228, y: 231, s: 48, kind: 'blend', ink: '#f0f0f3', r: 6 },
+    { x: 562, y: 915, s: 48, kind: 'blend', ink: '#6f390b' },
+    { x: 238, y: 519, s: 48, kind: 'blend', ink: '#d7e1ed', r: 9 },
+    { x: 292, y: 321, s: 48, kind: 'blend', ink: '#6f1c06' },
+    { x: 94, y: 465, s: 48, kind: 'blend', ink: '#722100', r: -5 },
+    { x: 1138, y: 933, s: 48, kind: 'blend', ink: '#763905' },
+    { x: 580, y: 339, s: 48, kind: 'blend', ink: '#6a2206' },
+    { x: 1390, y: 249, s: 48, kind: 'blend', ink: '#c9d0dd', r: -10 },
+    { x: 796, y: 843, s: 48, kind: 'blend', ink: '#753808', r: -7 },
+    { x: 490, y: 267, s: 48, kind: 'blend', ink: '#3d2629', r: 6 },
+    { x: 598, y: 609, s: 48, kind: 'blend', ink: '#8c5500', r: 6 },
+    { x: 886, y: 933, s: 48, kind: 'blend', ink: '#6f380a', r: -7 },
+    { x: 274, y: 627, s: 48, kind: 'blend', ink: '#afcce3', r: 4 },
+    { x: 1246, y: 915, s: 48, kind: 'blend', ink: '#7e3d00', r: 7 },
+    { x: 1426, y: 753, s: 48, kind: 'blend', ink: '#6f3900', r: 4 },
+    { x: 184, y: 393, s: 48, kind: 'blend', ink: '#762500', r: -4 },
+    { x: 688, y: 897, s: 48, kind: 'blend', ink: '#f7f3ec', r: -6 },
+    { x: 904, y: 789, s: 48, kind: 'blend', ink: '#c9d8e3', r: -4 },
+    { x: 724, y: 465, s: 48, kind: 'blend', ink: '#bed2df', r: -4 },
+    { x: 958, y: 267, s: 48, kind: 'blend', ink: '#492821', r: 6 },
+    { x: 1120, y: 411, s: 48, kind: 'blend', ink: '#d3c4b0', r: -1 },
+    { x: 1552, y: 501, s: 48, kind: 'blend', ink: '#763600', r: 6 },
+    { x: 922, y: 663, s: 48, kind: 'blend', ink: '#6f380b', r: -4 },
+    { x: 886, y: 375, s: 48, kind: 'blend', ink: '#95c3cf' },
+    { x: 130, y: 555, s: 48, kind: 'blend', ink: '#bfd6ea', r: -6 },
+    { x: 184, y: 249, s: 48, kind: 'blend', ink: '#661b0e', r: 6 },
+    { x: 382, y: 267, s: 48, kind: 'blend', ink: '#4a2922' },
+    { x: 1426, y: 375, s: 48, kind: 'blend', ink: '#832e00', r: -2 },
   ] },
   { id: 'river', name: 'Cherry blossom river', img: 'img/paintings/river.webp', spots: [
-    { x: 445, y: 410, s: 78, kind: 'sign', ink: '#3b2a1a' },                 // hanging sign
-    { x: 155, y: 532, s: 52, kind: 'sign', ink: '#b3402f' },                 // lantern left
-    { x: 528, y: 556, s: 40, kind: 'sign', ink: '#b3402f' },                 // lantern right
-    { x: 245, y: 568, s: 40, kind: 'sign', ink: '#2b2a35' },                 // noren
+    { x: 445, y: 410, s: 78, kind: 'sign', ink: '#3b2a1a' },
+    { x: 155, y: 532, s: 52, kind: 'sign', ink: '#b3402f' },
+    { x: 528, y: 556, s: 40, kind: 'sign', ink: '#b3402f' },
+    { x: 245, y: 568, s: 40, kind: 'sign', ink: '#2b2a35' },
     { x: 372, y: 568, s: 40, kind: 'sign', ink: '#2b2a35' },
-    { x: 1215, y: 698, s: 34, kind: 'sign', ink: '#b3402f' },                // big canopy
-    { x: 870, y: 218, s: 38, kind: 'blend', ink: '#cdb98d', r: -6, o: 0.95 }, // cloud
-    { x: 1450, y: 165, s: 34, kind: 'blend', ink: '#cdb98d', r: 6, o: 0.95 }, // cloud right
-    { x: 700, y: 178, s: 42, kind: 'blend', ink: '#5d8ec2', r: 8, o: 0.9 },   // sky
-    { x: 950, y: 335, s: 40, kind: 'blend', ink: '#2f5f7a', r: -4, o: 0.9 },  // mountain
-    { x: 880, y: 830, s: 48, kind: 'blend', ink: '#245c96', r: -8, o: 0.9 },  // water
-    { x: 640, y: 882, s: 40, kind: 'blend', ink: '#4c4a52', r: 10, o: 0.85 }, // rock
-    { x: 1495, y: 480, s: 42, kind: 'blend', ink: '#4e7a22', r: 6, o: 0.9 },  // willow
-    { x: 330, y: 762, s: 34, kind: 'blend', ink: '#7e2219', r: -6, o: 0.9 },  // tablecloth
+    { x: 1215, y: 698, s: 34, kind: 'sign', ink: '#b3402f' },
+    { x: 870, y: 218, s: 48, kind: 'blend', ink: '#a46900', r: -6 },
+    { x: 1450, y: 165, s: 48, kind: 'blend', ink: '#8f4713', r: 6 },
+    { x: 700, y: 178, s: 48, kind: 'blend', ink: '#305d5f', r: 8 },
+    { x: 950, y: 335, s: 48, kind: 'blend', ink: '#1e454a', r: -4 },
+    { x: 880, y: 830, s: 48, kind: 'blend', ink: '#1c4e57', r: -8 },
+    { x: 640, y: 882, s: 48, kind: 'blend', ink: '#61381a', r: 10 },
+    { x: 1495, y: 480, s: 48, kind: 'blend', ink: '#464715', r: 6 },
+    { x: 330, y: 762, s: 48, kind: 'blend', ink: '#710e00', r: -6 },
+    { x: 1084, y: 213, s: 48, kind: 'blend', ink: '#2e6565', r: -6 },
+    { x: 760, y: 285, s: 48, kind: 'blend', ink: '#2f6561', r: -10 },
+    { x: 544, y: 249, s: 48, kind: 'blend', ink: '#2a6064', r: 4 },
+    { x: 1138, y: 303, s: 48, kind: 'blend', ink: '#a45f00', r: 3 },
+    { x: 976, y: 195, s: 48, kind: 'blend', ink: '#296365', r: -3 },
+    { x: 634, y: 303, s: 48, kind: 'blend', ink: '#35614f', r: -5 },
+    { x: 454, y: 195, s: 48, kind: 'blend', ink: '#2f6262', r: 5 },
+    { x: 1012, y: 735, s: 48, kind: 'blend', ink: '#1c4f5a', r: 2 },
+    { x: 742, y: 825, s: 48, kind: 'blend', ink: '#1c4b56', r: 5 },
+    { x: 976, y: 843, s: 48, kind: 'blend', ink: '#1c4b56', r: 8 },
+    { x: 1534, y: 213, s: 48, kind: 'blend', ink: '#2f6260', r: -2 },
+    { x: 922, y: 951, s: 48, kind: 'blend', ink: '#eaf6fa', r: 6 },
+    { x: 1300, y: 771, s: 48, kind: 'blend', ink: '#1b515d', r: 9 },
+    { x: 1390, y: 465, s: 48, kind: 'blend', ink: '#504f15', r: -7 },
+    { x: 1354, y: 591, s: 48, kind: 'blend', ink: '#483f15', r: -5 },
+    { x: 1498, y: 933, s: 48, kind: 'blend', ink: '#eff5e7', r: 8 },
+    { x: 1444, y: 375, s: 48, kind: 'blend', ink: '#5a5710', r: -9 },
+    { x: 976, y: 501, s: 48, kind: 'blend', ink: '#6e1700', r: -1 },
+    { x: 1102, y: 519, s: 48, kind: 'blend', ink: '#6e1600', r: 5 },
+    { x: 1066, y: 933, s: 48, kind: 'blend', ink: '#183d47', r: -6 },
+    { x: 1300, y: 411, s: 48, kind: 'blend', ink: '#9d4700', r: -5 },
+    { x: 814, y: 375, s: 48, kind: 'blend', ink: '#21464a', r: -7 },
+    { x: 580, y: 753, s: 48, kind: 'blend', ink: '#f4f7e8', r: 4 },
+    { x: 814, y: 519, s: 48, kind: 'blend', ink: '#6e1600', r: -6 },
+    { x: 1336, y: 195, s: 48, kind: 'blend', ink: '#d0effb', r: 2 },
+    { x: 1030, y: 393, s: 48, kind: 'blend', ink: '#48481b', r: 9 },
+    { x: 1372, y: 843, s: 48, kind: 'blend', ink: '#6d3700', r: -7 },
+    { x: 1552, y: 807, s: 48, kind: 'blend', ink: '#1c414f', r: -1 },
+    { x: 688, y: 735, s: 48, kind: 'blend', ink: '#1a4a57', r: 7 },
+    { x: 1192, y: 393, s: 48, kind: 'blend', ink: '#2e3c20', r: -6 },
+    { x: 256, y: 699, s: 48, kind: 'blend', ink: '#f2dbcd', r: -8 },
+    { x: 1174, y: 825, s: 48, kind: 'blend', ink: '#6b1d00', r: 4 },
+    { x: 562, y: 393, s: 48, kind: 'blend', ink: '#9b3300', r: 2 },
+    { x: 1534, y: 339, s: 48, kind: 'blend', ink: '#60590a', r: -5 },
+    { x: 1408, y: 735, s: 48, kind: 'blend', ink: '#1a4149', r: 3 },
+    { x: 148, y: 735, s: 48, kind: 'blend', ink: '#5f2907', r: -1 },
+    { x: 418, y: 699, s: 48, kind: 'blend', ink: '#f5e1d5', r: -1 },
+    { x: 40, y: 321, s: 48, kind: 'blend', ink: '#eed8cb', r: -4 },
   ] },
   { id: 'snow', name: 'Snowy village', img: 'img/paintings/snow.webp', spots: [
-    { x: 315, y: 404, s: 72, kind: 'sign', ink: '#3b2a1a' },                 // big sign
-    { x: 122, y: 762, s: 50, kind: 'sign', ink: '#3b2a1a' },                 // arrow signpost
-    { x: 1296, y: 549, s: 30, kind: 'sign', ink: '#3b2a1a' },                // small signpost
-    { x: 152, y: 536, s: 52, kind: 'sign', ink: '#b3402f' },                 // lantern left
-    { x: 538, y: 562, s: 40, kind: 'sign', ink: '#b3402f' },                 // lantern right
-    { x: 245, y: 562, s: 40, kind: 'sign', ink: '#2b2a35' },                 // noren
+    { x: 315, y: 404, s: 72, kind: 'sign', ink: '#3b2a1a' },
+    { x: 122, y: 762, s: 50, kind: 'sign', ink: '#3b2a1a' },
+    { x: 1296, y: 549, s: 30, kind: 'sign', ink: '#3b2a1a' },
+    { x: 152, y: 536, s: 52, kind: 'sign', ink: '#b3402f' },
+    { x: 538, y: 562, s: 40, kind: 'sign', ink: '#b3402f' },
+    { x: 245, y: 562, s: 40, kind: 'sign', ink: '#2b2a35' },
     { x: 385, y: 562, s: 40, kind: 'sign', ink: '#2b2a35' },
-    { x: 1495, y: 582, s: 36, kind: 'sign', ink: '#6b4a1f' },                // stone lantern window
-    { x: 1050, y: 262, s: 40, kind: 'blend', ink: '#3b5486', r: 4, o: 0.9 },  // mountain
-    { x: 650, y: 185, s: 40, kind: 'blend', ink: '#7890bd', r: -8, o: 0.9 },  // sky
-    { x: 600, y: 885, s: 48, kind: 'blend', ink: '#8593ad', r: -8, o: 0.95 }, // snow
-    { x: 1000, y: 905, s: 44, kind: 'blend', ink: '#183763', r: 8, o: 0.9 },  // stream
-    { x: 805, y: 592, s: 34, kind: 'blend', ink: '#4d4d55', r: 4, o: 0.9 },   // stone wall
-    { x: 420, y: 792, s: 34, kind: 'blend', ink: '#7e2219', r: -6, o: 0.9 },  // tablecloth
-    { x: 1356, y: 762, s: 38, kind: 'blend', ink: '#8f98ab', r: 6, o: 0.95 }, // snowman
+    { x: 1495, y: 582, s: 36, kind: 'sign', ink: '#6b4a1f' },
+    { x: 1050, y: 262, s: 48, kind: 'blend', ink: '#1d3b50', r: 4 },
+    { x: 650, y: 185, s: 48, kind: 'blend', ink: '#3b4e59', r: -8 },
+    { x: 600, y: 885, s: 48, kind: 'blend', ink: '#aa6800', r: -8 },
+    { x: 1000, y: 905, s: 48, kind: 'blend', ink: '#1a3342', r: 8 },
+    { x: 805, y: 592, s: 48, kind: 'blend', ink: '#27323b', r: 4 },
+    { x: 420, y: 792, s: 48, kind: 'blend', ink: '#5b1307', r: -6 },
+    { x: 1356, y: 762, s: 48, kind: 'blend', ink: '#860100', r: 6 },
+    { x: 1282, y: 843, s: 48, kind: 'blend', ink: '#a96300', r: 8 },
+    { x: 904, y: 285, s: 48, kind: 'blend', ink: '#244558', r: 2 },
+    { x: 1354, y: 195, s: 48, kind: 'blend', ink: '#38525c', r: -1 },
+    { x: 814, y: 249, s: 48, kind: 'blend', ink: '#1f3e50', r: 2 },
+    { x: 1480, y: 717, s: 48, kind: 'blend', ink: '#553c21', r: -5 },
+    { x: 256, y: 789, s: 48, kind: 'blend', ink: '#faeaea', r: -10 },
+    { x: 1156, y: 231, s: 48, kind: 'blend', ink: '#1e3e54', r: 9 },
+    { x: 976, y: 357, s: 48, kind: 'blend', ink: '#1d3747', r: -2 },
+    { x: 1264, y: 663, s: 48, kind: 'blend', ink: '#aa6800', r: -5 },
+    { x: 1390, y: 303, s: 48, kind: 'blend', ink: '#1d3748', r: 6 },
+    { x: 508, y: 753, s: 48, kind: 'blend', ink: '#f9f1eb', r: 2 },
+    { x: 868, y: 933, s: 48, kind: 'blend', ink: '#daecf5', r: -6 },
+    { x: 40, y: 663, s: 48, kind: 'blend', ink: '#f5ebe3', r: 3 },
+    { x: 1102, y: 429, s: 48, kind: 'blend', ink: '#ab6600', r: -6 },
+    { x: 40, y: 555, s: 48, kind: 'blend', ink: '#f3e2d6', r: 4 },
+    { x: 562, y: 393, s: 48, kind: 'blend', ink: '#ab6600', r: 2 },
+    { x: 1102, y: 735, s: 48, kind: 'blend', ink: '#cddae2', r: 5 },
+    { x: 832, y: 357, s: 48, kind: 'blend', ink: '#ecf3f7', r: -4 },
+    { x: 1228, y: 375, s: 48, kind: 'blend', ink: '#ab6600', r: -6 },
+    { x: 1246, y: 195, s: 48, kind: 'blend', ink: '#334e5f' },
+    { x: 310, y: 951, s: 48, kind: 'blend', ink: '#ab6300', r: 3 },
+    { x: 472, y: 933, s: 48, kind: 'blend', ink: '#4f3b29', r: -1 },
+    { x: 166, y: 231, s: 48, kind: 'blend', ink: '#ac6600', r: -9 },
+    { x: 382, y: 699, s: 48, kind: 'blend', ink: '#f8ebe1', r: 5 },
+    { x: 40, y: 951, s: 48, kind: 'blend', ink: '#a95f00', r: -2 },
+    { x: 1282, y: 285, s: 48, kind: 'blend', ink: '#ecf3f7' },
+    { x: 706, y: 861, s: 48, kind: 'blend', ink: '#ab6800', r: 3 },
+    { x: 184, y: 645, s: 48, kind: 'blend', ink: '#835900', r: 9 },
+    { x: 1048, y: 555, s: 48, kind: 'blend', ink: '#3d342e', r: 3 },
+    { x: 814, y: 465, s: 48, kind: 'blend', ink: '#ac6800', r: -10 },
+    { x: 1192, y: 591, s: 48, kind: 'blend', ink: '#a55e03', r: 6 },
+    { x: 1174, y: 843, s: 48, kind: 'blend', ink: '#a96300', r: -1 },
+    { x: 760, y: 951, s: 48, kind: 'blend', ink: '#d4e9f3', r: -4 },
+    { x: 490, y: 267, s: 48, kind: 'blend', ink: '#ecf3f8', r: 6 },
+    { x: 706, y: 573, s: 48, kind: 'blend', ink: '#3b4f50', r: 6 },
+    { x: 1372, y: 447, s: 48, kind: 'blend', ink: '#976e11', r: 3 },
+    { x: 1138, y: 339, s: 48, kind: 'blend', ink: '#1d3746', r: -1 },
   ] },
   { id: 'castle', name: 'Castle fireworks', img: 'img/paintings/castle.webp', spots: [
-    { x: 72, y: 255, s: 62, kind: 'sign', ink: '#2b2a35' },                  // banner left, top
-    { x: 72, y: 400, s: 62, kind: 'sign', ink: '#b3402f' },                  // banner left, low
-    { x: 1543, y: 300, s: 56, kind: 'sign', ink: '#2b2a35' },                // banner right
+    { x: 72, y: 255, s: 62, kind: 'sign', ink: '#2b2a35' },
+    { x: 72, y: 400, s: 62, kind: 'sign', ink: '#b3402f' },
+    { x: 1543, y: 300, s: 56, kind: 'sign', ink: '#2b2a35' },
     { x: 1543, y: 412, s: 56, kind: 'sign', ink: '#b3402f' },
-    { x: 1442, y: 392, s: 44, kind: 'sign', ink: '#2b2a35' },                // banner middle
-    { x: 290, y: 520, s: 34, kind: 'sign', ink: '#b3402f' },                 // bridge lanterns
+    { x: 1442, y: 392, s: 44, kind: 'sign', ink: '#2b2a35' },
+    { x: 290, y: 520, s: 34, kind: 'sign', ink: '#b3402f' },
     { x: 452, y: 532, s: 32, kind: 'sign', ink: '#b3402f' },
     { x: 607, y: 550, s: 30, kind: 'sign', ink: '#b3402f' },
-    { x: 1035, y: 792, s: 40, kind: 'sign', ink: '#b3402f' },                // boat lantern
-    { x: 515, y: 232, s: 36, kind: 'blend', ink: '#5a3608', r: 45, o: 0.95 }, // gold kite
-    { x: 850, y: 365, s: 42, kind: 'blend', ink: '#3f5fa6', r: 6, o: 0.9 },   // night sky
-    { x: 480, y: 420, s: 38, kind: 'blend', ink: '#3d5aa0', r: -8, o: 0.9 },  // sky over hills
-    { x: 1000, y: 690, s: 44, kind: 'blend', ink: '#565868', r: 6, o: 0.9 },  // stone wall
-    { x: 700, y: 905, s: 48, kind: 'blend', ink: '#2c4a8e', r: -6, o: 0.9 },  // moat water
-    { x: 1010, y: 622, s: 32, kind: 'blend', ink: '#6a6a80', r: 0, o: 0.95 }, // white wall
+    { x: 1035, y: 792, s: 40, kind: 'sign', ink: '#b3402f' },
+    { x: 515, y: 232, s: 48, kind: 'blend', ink: '#673403', r: 45 },
+    { x: 850, y: 365, s: 48, kind: 'blend', ink: '#77e0db', r: 6 },
+    { x: 480, y: 420, s: 48, kind: 'blend', ink: '#afd3f1', r: -8 },
+    { x: 1000, y: 690, s: 48, kind: 'blend', ink: '#eeeaea', r: 6 },
+    { x: 700, y: 905, s: 48, kind: 'blend', ink: '#a2d2e4', r: -6 },
+    { x: 1010, y: 622, s: 48, kind: 'blend', ink: '#673c16' },
+    { x: 418, y: 249, s: 48, kind: 'blend', ink: '#65bbff', r: -10 },
+    { x: 292, y: 195, s: 48, kind: 'blend', ink: '#5db5ff', r: 7 },
+    { x: 742, y: 339, s: 48, kind: 'blend', ink: '#87c5f9', r: -4 },
+    { x: 1354, y: 285, s: 48, kind: 'blend', ink: '#6abcfe', r: 1 },
+    { x: 1138, y: 807, s: 48, kind: 'blend', ink: '#95c9f0', r: -2 },
+    { x: 1336, y: 915, s: 48, kind: 'blend', ink: '#5dbdff', r: 8 },
+    { x: 994, y: 231, s: 48, kind: 'blend', ink: '#5fb6ff', r: -2 },
+    { x: 634, y: 303, s: 48, kind: 'blend', ink: '#b2c2e0', r: -5 },
+    { x: 598, y: 411, s: 48, kind: 'blend', ink: '#b1d2f0', r: -8 },
+    { x: 1498, y: 681, s: 48, kind: 'blend', ink: '#efeaeb', r: -7 },
+    { x: 1444, y: 231, s: 48, kind: 'blend', ink: '#63b7ff', r: -1 },
+    { x: 796, y: 915, s: 48, kind: 'blend', ink: '#5dbbff', r: -9 },
+    { x: 526, y: 699, s: 48, kind: 'blend', ink: '#5ac1fe', r: -3 },
+    { x: 40, y: 951, s: 48, kind: 'blend', ink: '#92c2e9', r: -2 },
+    { x: 940, y: 825, s: 48, kind: 'blend', ink: '#aacae3', r: 6 },
+    { x: 1228, y: 951, s: 48, kind: 'blend', ink: '#49b3fe', r: 2 },
+    { x: 760, y: 735, s: 48, kind: 'blend', ink: '#61b3f7', r: 6 },
+    { x: 1138, y: 699, s: 48, kind: 'blend', ink: '#f4f1f0', r: -5 },
+    { x: 526, y: 825, s: 48, kind: 'blend', ink: '#51b8fe', r: 5 },
+    { x: 904, y: 699, s: 48, kind: 'blend', ink: '#3b2a21', r: -3 },
+    { x: 1408, y: 735, s: 48, kind: 'blend', ink: '#f4f1f0', r: 3 },
+    { x: 1534, y: 933, s: 48, kind: 'blend', ink: '#7bbded', r: -1 },
+    { x: 706, y: 429, s: 48, kind: 'blend', ink: '#c2dbed', r: 5 },
+    { x: 400, y: 825, s: 48, kind: 'blend', ink: '#55b9ff', r: -1 },
+    { x: 886, y: 249, s: 48, kind: 'blend', ink: '#88bbec', r: -3 },
+    { x: 382, y: 447, s: 48, kind: 'blend', ink: '#93c9f6', r: 3 },
+    { x: 256, y: 879, s: 48, kind: 'blend', ink: '#aec7de', r: 10 },
+    { x: 382, y: 339, s: 48, kind: 'blend', ink: '#6fc0ff', r: 8 },
+    { x: 1282, y: 825, s: 48, kind: 'blend', ink: '#9ac8e9', r: -3 },
+    { x: 1426, y: 861, s: 48, kind: 'blend', ink: '#91c8ea', r: -8 },
+    { x: 1246, y: 735, s: 48, kind: 'blend', ink: '#f5f1ef', r: 2 },
+    { x: 400, y: 951, s: 48, kind: 'blend', ink: '#6abef5', r: 2 },
+    { x: 1300, y: 195, s: 48, kind: 'blend', ink: '#5bb3ff', r: -6 },
+    { x: 652, y: 807, s: 48, kind: 'blend', ink: '#77bcec', r: 5 },
+    { x: 886, y: 951, s: 48, kind: 'blend', ink: '#98cbe9', r: -2 },
+    { x: 94, y: 627, s: 48, kind: 'blend', ink: '#d8d2cd', r: -9 },
+    { x: 418, y: 627, s: 48, kind: 'blend', ink: '#f9e7e2', r: 1 },
   ] },
 ];
