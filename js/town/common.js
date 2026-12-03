@@ -40,6 +40,7 @@ export async function runLesson(ctx, def, lesson) {
   const s = new Session({ profile: p, root: ctx.app, steps: 1, onExit: () => def.back(ctx) });
   try {
     await lesson.fn(s, ctx);
+    s.cleared();
     await s.calm(900);
   } catch (e) {
     if (e instanceof ExitError) return;

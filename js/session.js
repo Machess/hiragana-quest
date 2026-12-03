@@ -13,8 +13,9 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 export class Session {
   constructor({ profile, root, steps = 1, onExit }) {
     this.p = profile;
-    this.streak = 0;
-    this.lanterns = 0;
+    // The streak counts finished mini-games (writing, listening, goldfish, memory, a painting …),
+    // kept per player across adventures; a lantern lights for each, and every 5th is celebrated.
+    this.streak = profile.gameStreak || 0;
     this.correctCount = 0;
     this.missCount = 0;
     this.practiced = {};
@@ -38,6 +39,7 @@ export class Session {
     this.node = el('div', { class: 'screen game-screen' }, this.top, this.stage);
     root.replaceChildren(this.node);
     this.renderStones();
+    this.renderLanterns();
     keepAwake(true);
     safeScreen(false); // never update in the middle of a game
   }
@@ -74,21 +76,29 @@ export class Session {
   // prof: who answered (two-player Karuta credits the winner; a guest earns nothing).
   correct(h, prof = this.p) {
     if (prof) { const n = countAnswer(prof); if (prof === this.p) this.earned(n); }
-    this.streak++;
     this.correctCount++;
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
-    if (this.streak > (this.p.bestStreak || 0)) { this.p.bestStreak = this.streak; save(); }
-    // Streak milestones are celebrated at the next calm moment (after Mochi has finished what
-    // she is saying about this answer), never on top of it.
-    if (this.streak % 5 === 0) this.pendingStreak = this.streak;
     A.chime(0);
+  }
+  // Lanterns show the way to the next 5: 1–4 lit, all 5 at a milestone.
+  renderLanterns(glowNew = false) {
+    const n = this.streak > 0 && this.streak % 5 === 0 ? 5 : this.streak % 5;
+    [...this.lanternBar.children].forEach((l, i) => l.classList.toggle('lit', i < n));
+    const lamp = this.lanternBar.children[n - 1];
+    if (glowNew && lamp) { lamp.classList.remove('glow'); void lamp.offsetWidth; lamp.classList.add('glow'); }
+  }
+  // A mini-game was finished. Milestones (5, 10, 15 …) are celebrated at the next calm moment,
+  // once Mochi has finished talking about the game.
+  cleared() {
+    this.streak++;
+    this.p.gameStreak = this.streak;
+    if (this.streak > (this.p.bestStreak || 0)) this.p.bestStreak = this.streak;
+    save();
+    this.renderLanterns(true);
+    if (this.streak % 5 === 0) this.pendingStreak = this.streak;
   }
   async celebrateStreak(n) {
     const big = n % 10 === 0;
-    this.lanterns = Math.min(5, this.lanterns + 1);
-    [...this.lanternBar.children].forEach((l, i) => l.classList.toggle('lit', i < this.lanterns));
-    const lamp = this.lanternBar.children[this.lanterns - 1];
-    lamp && (lamp.classList.remove('glow'), void lamp.offsetWidth, lamp.classList.add('glow'));
     A.chime(big ? 2 : 1);
     petals(big ? 18 : 12);
     this.mini.setMood('happy');
@@ -129,8 +139,7 @@ export class Session {
     A.chime(0);
   }
   miss(h) {
-    // Quiet reset. No sad sounds, no "streak lost" message.
-    this.streak = 0;
+    // No sad sounds. (A slip doesn't break the streak: the streak counts finished games.)
     this.missCount++;
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
     A.tok();

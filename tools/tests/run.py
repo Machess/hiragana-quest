@@ -211,6 +211,7 @@ async def main(mode):
         log = await pg.evaluate("window.__audioLog.filter(x => x.d >= 0.4).sort((a,b)=>a.t0-b.t0)")
         overl = sum(1 for a,b in zip(log, log[1:]) if b['t0'] < a['t1'] - 30)
         gaps = sorted(b['t0']-a['t1'] for a,b in zip(log, log[1:]) if b['t0'] >= a['t1'] - 30)
+        print('game streak now', await pg.evaluate("JSON.parse(localStorage.getItem('hiraganaQuest.v1')).profiles[0].gameStreak"), '| lit lanterns', await pg.evaluate("document.querySelectorAll('.lamp.lit').length"))
         views = await pg.evaluate("window.__views")
         cross = [(round(a['t0']), v['c']) for v in views for a in log if a['t0'] + 60 < v['t'] < a['t1'] - 60]
         print('speech still playing when the view changed:', len(cross), cross[:8])

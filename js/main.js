@@ -230,6 +230,7 @@ async function runAdventure() {
       if (i > 0) await s.calm(900);   // let the last game finish talking, then a breath
       const r = await runStep(s, step, plan.pool);
       if (s.exited) return;
+      if (step.type !== 'meet') s.cleared();
       s.nextStep();
       // Nearly everything right first try: offer the next level straight away (once per adventure).
       const answered = s.correctCount + s.missCount;
@@ -560,6 +561,7 @@ async function runDojo(type, chosen, back) {
       if (st.type !== 'meet' && st.only) st.only = st.only.filter((h) => isIntroduced(p, h) || sel.includes(h));
       if (k > 0) await s.calm(900);
       await runStep(s, st, pool);
+      if (st.type !== 'meet') s.cleared();
       if (s.exited) return;
       s.nextStep();
     }
@@ -625,6 +627,7 @@ async function runDojoKaruta(players, sel) {
   const s = new Session({ profile: p, root: app, steps: 1, onExit: showDojo });
   try {
     await karuta(s, { pool, boost: [], only: sel, players });
+    s.cleared();
     await s.calm(900);
   } catch (e) {
     if (e instanceof ExitError) return;
