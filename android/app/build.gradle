@@ -34,7 +34,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            // Without a key (no secrets yet) the APK is left unsigned, to be signed elsewhere.
+            if (System.getenv('HQ_KEYSTORE')) signingConfig signingConfigs.release
         }
     }
 

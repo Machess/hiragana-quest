@@ -58,20 +58,17 @@ jobs:
             echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/hq.jks"
             echo "HQ_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "HQ_SIGNED=1" >> "$GITHUB_ENV"
+            echo "HQ_KEYSTORE=$RUNNER_TEMP/hq.jks" >> "$GITHUB_ENV"
           else
-            keytool -genkeypair -keystore "$RUNNER_TEMP/hq.jks" -storetype PKCS12 -alias hq -keyalg RSA -keysize 2048 \
-              -validity 365 -storepass testtest -keypass testtest -dname "CN=Test build"
-            echo "HQ_KEYSTORE_PASSWORD=testtest" >> "$GITHUB_ENV"
-            echo "::warning::The ANDROID_KEYSTORE secrets are not set, so this is a test build and nothing is released."
+            echo "::warning::The ANDROID_KEYSTORE secrets are not set, so the APK is unsigned and nothing is released."
           fi
-          echo "HQ_KEYSTORE=$RUNNER_TEMP/hq.jks" >> "$GITHUB_ENV"
 
       - name: Build the APK
         working-directory: android
         run: |
           set -o pipefail
           gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/hiragana-quest.apk"
+          cp app/build/outputs/apk/release/app-release*.apk "$RUNNER_TEMP/hiragana-quest.apk"
           ls -la "$RUNNER_TEMP/hiragana-quest.apk"
 
       - name: Show what went wrong
@@ -85,6 +82,18 @@ jobs:
           name: hiragana-quest-apk
           path: ${{ runner.temp }}/hiragana-quest.apk
           retention-days: 7
+
+      # Unsigned: keep the APK on the apk-unsigned branch so it can be signed by hand.
+      - name: Keep the unsigned APK
+        if: env.HQ_SIGNED != '1'
+        run: |
+          d="$RUNNER_TEMP/unsigned"; mkdir -p "$d"; cd "$d"
+          git init -q -b apk-unsigned
+          cp "$RUNNER_TEMP/hiragana-quest.apk" hiragana-quest-unsigned.apk
+          echo "{\"versionCode\": ${HQ_VERSION_CODE}, \"versionName\": \"${HQ_VERSION_NAME}\", \"commit\": \"${GITHUB_SHA}\"}" > build.json
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Unsigned APK ${HQ_VERSION_CODE}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk-unsigned
 
       - name: Publish the release
         if: env.HQ_SIGNED == '1'
