@@ -899,6 +899,7 @@ function showParent() {
       toggle('openAll', 'Open everything: all hiragana in the Dojo, and Mochi’s Town (for kids who already know hiragana)'),
       toggle('reducedMotion', 'Calmer animations')),
     el('section', { class: 'card-sec' }, el('h3', {}, 'Players'), plist),
+    backupSection(),
     versionSection(),
     el('section', { class: 'card-sec small' }, el('h3', {}, 'How it works'),
       el('p', {}, 'Hiragana are learned two at a time (あい, うえ, お…), one row at a time. Each pair climbs three levels: 1 · Meet & Write (tracing, then copying with a model, and hearing it among two), 2 · Hear & Read (recognising it by sound and by sight among the pairs learned so far in the row), 3 · Use & Mix (writing from memory, words, and earlier rows mixed in, so the か row keeps the あ row fresh). A level ends with a short check; one slip is fine, otherwise the check comes back next adventure. The next pair starts when this one reaches Level 3, and the next row when the whole row is gold, ending with a row challenge.'),
@@ -906,6 +907,82 @@ function showParent() {
     el('section', { class: 'card-sec small' }, el('h3', {}, 'Credits'),
       el('p', {}, 'Voices: VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ. Stroke data: KanjiVG © Ulrich Apel (CC BY-SA 3.0). Fonts: Klee One (Fontworks), M PLUS Rounded 1c (OFL).')),
   );
+}
+
+// ---------------- Backup and restore ----------------
+// Everything lives on this tablet only, so a backup file is the way to keep progress safe
+// (cleared browser data, a new tablet, moving to the app version).
+function backupSection() {
+  const when = S.lastBackup();
+  const days = when ? Math.floor((Date.now() - when) / 864e5) : null;
+  const last = el('p', { class: days === null || days > 14 ? 'backup-due' : '' },
+    days === null ? 'No backup made yet.' : days === 0 ? 'Last backup: today.' : `Last backup: ${days} day${days > 1 ? 's' : ''} ago.`);
+  const status = el('span', { class: 'small' });
+  const save = el('button', { class: 'btn' }, '💾 Back up now');
+  save.onclick = async () => {
+    const data = JSON.stringify(S.backupData(), null, 1);
+    const name = `hiragana-quest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([data], name, { type: 'application/json' });
+    // On a tablet the share sheet lets you save it to Drive, email it, etc.
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Hiragana Quest backup' });
+        status.textContent = 'Backup shared. Keep it somewhere safe!';
+        last.textContent = 'Last backup: today.'; last.className = '';
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') { status.textContent = 'Backup not shared.'; return; } }
+    const a = el('a', { href: URL.createObjectURL(file), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    status.textContent = `Saved as ${name} (in Downloads).`;
+    last.textContent = 'Last backup: today.'; last.className = '';
+  };
+  const input = el('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' } });
+  const load = el('button', { class: 'btn soft' }, '📂 Restore from a backup');
+  load.onclick = () => input.click();
+  input.onchange = async () => {
+    const f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    let r;
+    try { r = S.readBackup(JSON.parse(await f.text())); } catch (e) { r = { ok: false, why: 'This file could not be read.' }; }
+    if (!r.ok) { status.textContent = r.why; return; }
+    restoreChooser(r);
+  };
+  return el('section', { class: 'card-sec small' }, el('h3', {}, 'Backup'), last,
+    el('p', {}, 'Progress is saved only on this tablet. Make a backup now and then, and before clearing the browser, changing tablets or installing the app version. Restoring brings back the players you choose from the file.'),
+    el('div', { class: 'row-btns' }, save, load, status), input);
+}
+
+function restoreChooser(r) {
+  const picks = new Map(r.players.map((p) => [p.id, true]));
+  const settingsBox = el('input', { type: 'checkbox' });
+  const rows = r.players.map((p) => {
+    const here = S.getProfile(p.id);
+    const box = el('input', { type: 'checkbox', checked: true });
+    box.onchange = () => picks.set(p.id, box.checked);
+    const known = Object.values(p.chars || {}).filter((c) => c.intro).length;
+    return el('label', { class: 'restore-row' }, box,
+      el('span', { class: 'avatar' }, p.avatar || '🙂'),
+      el('span', { class: 'restore-who' }, el('b', {}, p.name), el('small', {}, `${known} hiragana · ${(p.stamps || []).length} adventures · ${p.coins || 0} koban`)),
+      el('span', { class: 'restore-note' + (here ? ' replace' : '') }, here ? `replaces ${here.name} on this tablet` : 'new on this tablet'));
+  });
+  const saved = r.saved ? new Date(r.saved).toLocaleDateString() : 'unknown date';
+  const box = el('div', { class: 'modal-back' }, el('div', { class: 'modal restore-modal' },
+    el('h3', {}, 'Restore players'),
+    el('p', { class: 'small' }, `Backup from ${saved}. Choose who to bring back:`),
+    el('div', { class: 'restore-list' }, ...rows),
+    r.settings ? el('label', { class: 'restore-row slim' }, settingsBox, 'Also restore the grown-up settings') : null,
+    el('div', { class: 'row-btns' },
+      el('button', { class: 'btn soft', onclick: () => box.remove() }, 'Cancel'),
+      holdButton('Hold to restore', 1500, () => {
+        const chosen = r.players.filter((p) => picks.get(p.id));
+        if (!chosen.length) { box.remove(); return; }
+        S.restorePlayers(chosen, settingsBox.checked ? r.settings : null);
+        location.reload();      // start fresh with the restored players
+      }))));
+  app.append(box);
 }
 
 function versionSection() {

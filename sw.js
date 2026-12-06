@@ -6,7 +6,7 @@
 //   hand out an old copy of a changed file.
 // - All or nothing: if any file fails, the update is dropped and the current version stays.
 // - A new version waits until the app says it's a calm moment (message 'apply').
-const VERSION = 'hq-1a37f32669';
+const VERSION = 'hq-568248071f';
 const FILES = {
  "./": "1fbbe6265939",
  "audio/kana/a.mp3": "71bcedf81df8",
@@ -445,7 +445,7 @@ const FILES = {
  "audio/words/ya.mp3": "2cdc72d1a00a",
  "audio/words/yo.mp3": "2f2b25f323d1",
  "audio/words/yu.mp3": "1e45d705f409",
- "css/style.css": "870244aeaa37",
+ "css/style.css": "45ef6c1a9a7c",
  "fonts/klee.woff2": "a3e181060646",
  "fonts/mplus-rounded-bold.woff2": "5bb02bc6ce94",
  "fonts/mplus-rounded-medium.woff2": "1645758cff4d",
@@ -469,9 +469,9 @@ const FILES = {
  "js/games/scenes.js": "9ef614768755",
  "js/learn.js": "7d7c0cd34580",
  "js/lines.js": "29efcf105f93",
- "js/main.js": "7635a7c26afa",
+ "js/main.js": "f44ccd430431",
  "js/session.js": "68d3fb5c5342",
- "js/store.js": "f8bf39222363",
+ "js/store.js": "56263c9cc248",
  "js/town/art.js": "c4475fcc5018",
  "js/town/common.js": "cfbb554c0ac6",
  "js/town/directions.js": "4ff2bea72256",
@@ -482,7 +482,7 @@ const FILES = {
  "js/vocab.js": "bae813648a8c",
  "js/wardrobe.js": "e21cae5d6e56",
  "manifest.webmanifest": "749296ead23e",
- "version.json": "660eb3dc8084"
+ "version.json": "c8b731afcb39"
 };
 const META = 'hq-meta.json';
 

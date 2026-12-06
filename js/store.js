@@ -68,3 +68,30 @@ export function resetProfile(id) {
 }
 
 export function setLastProfile(id) { state.lastProfileId = id; save(); }
+
+// ---------------- Backup and restore ----------------
+// A backup is one JSON file with every player and the settings. Restoring adds the chosen
+// players from the file, replacing a player with the same id (same child, older or newer save).
+const BACKUP_APP = 'hiragana-quest';
+export function backupData() {
+  state.lastBackup = Date.now();
+  save();
+  return { app: BACKUP_APP, format: 1, saved: new Date().toISOString(), state: JSON.parse(JSON.stringify(state)) };
+}
+// Checks a parsed file. Returns { ok, players, settings } or { ok: false, why }.
+export function readBackup(obj) {
+  if (!obj || obj.app !== BACKUP_APP || !obj.state || !Array.isArray(obj.state.profiles)) return { ok: false, why: 'This is not a Hiragana Quest backup file.' };
+  const players = obj.state.profiles.filter((p) => p && p.id && typeof p.name === 'string' && p.chars && typeof p.chars === 'object');
+  if (!players.length) return { ok: false, why: 'There are no players in this backup.' };
+  return { ok: true, players, settings: obj.state.settings || null, saved: obj.saved };
+}
+export function restorePlayers(players, withSettings = null) {
+  for (const p of players) {
+    const i = state.profiles.findIndex((x) => x.id === p.id);
+    const copy = JSON.parse(JSON.stringify(p));
+    if (i >= 0) state.profiles[i] = copy; else state.profiles.push(copy);
+  }
+  if (withSettings) state.settings = { ...defaultState().settings, ...withSettings };
+  save();
+}
+export const lastBackup = () => state.lastBackup || 0;
