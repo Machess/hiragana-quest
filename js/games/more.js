@@ -53,7 +53,7 @@ export async function detective(s, { pool, boost = [], only = null, count = 5 })
             await wait(1100);
             done();
           } else {
-            if (firstTry) { record(p, h, 'read', false); s.miss(h); }
+            if (firstTry) { record(p, h, 'read', false); s.miss(h, o); }
             firstTry = false;
             card.classList.add('nope');
           }
@@ -108,7 +108,7 @@ export async function spot(s, { pool, boost = [], only = null, count = 5 }) {
             await wait(1300);
             done();
           } else {
-            if (firstTry) s.miss(odd);
+            if (firstTry) s.miss(odd, same);
             firstTry = false;
             restart(b, 'wiggle');
           }
@@ -229,7 +229,7 @@ export async function sushi(s, { pool, boost = [], only = null, count = 3 }) {
               done();
             }
           } else {
-            if (firstTry) { record(p, chars[idx], 'hear', false); s.miss(chars[idx]); wordMisses++; }
+            if (firstTry) { record(p, chars[idx], 'hear', false); s.miss(chars[idx], c); wordMisses++; }
             firstTry = false;
             restart(pl.node, 'wiggle');
             A.sayKana(chars[idx], { lead: 500 });
@@ -303,7 +303,7 @@ export async function river(s, { pool, boost = [], only = null, count = 3 }) {
               stones.forEach((z) => z !== st && z.remove());
               done();
             } else {
-              if (firstTry) { record(p, h, 'hear', false); s.miss(h); wordMisses++; }
+              if (firstTry) { record(p, h, 'hear', false); s.miss(h, o); wordMisses++; }
               firstTry = false;
               A.splash();
               st.classList.add('sunk');

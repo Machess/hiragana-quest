@@ -5,7 +5,7 @@ import { safeScreen } from './update.js';
 import { countAnswer, addCoins, EARN, balance } from './wardrobe.js';
 import { kobanPill } from './ui.js';
 import * as A from './audio.js';
-import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf } from './learn.js';
+import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
 import { save } from './store.js';
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -16,6 +16,12 @@ export class Session {
     // The streak counts finished mini-games (writing, listening, goldfish, memory, a painting …),
     // kept per player across adventures; a lantern lights for each, and every 5th is celebrated.
     this.streak = profile.gameStreak || 0;
+    // Time spent, for the grown-ups' page: counted only while the app is on screen.
+    this.clock = setInterval(() => {
+      if (this.exited || document.hidden) return;
+      logDay(this.p, { s: 5 });
+      if ((this.ticks = (this.ticks || 0) + 1) % 6 === 0) save();
+    }, 5000);
     this.correctCount = 0;
     this.missCount = 0;
     this.practiced = {};
@@ -77,6 +83,8 @@ export class Session {
   correct(h, prof = this.p) {
     if (prof) { const n = countAnswer(prof); if (prof === this.p) this.earned(n); }
     this.correctCount++;
+    logDay(this.p, { right: 1 });
+    if (this.review && h) this.review.seen.add(h);
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
     A.chime(0);
   }
@@ -90,6 +98,7 @@ export class Session {
   // A mini-game was finished. Milestones (5, 10, 15 …) are celebrated at the next calm moment,
   // once Mochi has finished talking about the game.
   cleared() {
+    logDay(this.p, { games: 1 });
     this.streak++;
     this.p.gameStreak = this.streak;
     if (this.streak > (this.p.bestStreak || 0)) this.p.bestStreak = this.streak;
@@ -132,15 +141,25 @@ export class Session {
       setTimeout(() => this.mini.setMood('idle'), 1600);
     }, 700);
   }
-  end() { onStepUp(null); }
+  end() { onStepUp(null); clearInterval(this.clock); save(); }
+  // Remember which hiragana a child mixes up (wanted ぬ, picked め) for the grown-ups' page.
+  mixup(h, picked) {
+    if (!h || !picked || h === picked) return;
+    const m = (this.p.mixups = this.p.mixups || {});
+    const k = [h, picked].sort().join('|');
+    m[k] = { n: ((m[k] && m[k].n) || 0) + 1, last: Date.now() };
+  }
   // Practice that doesn't count as an answer (Memory matches): no streak change, no koban.
   practise(h) {
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
     A.chime(0);
   }
-  miss(h) {
+  miss(h, picked = null) {
     // No sad sounds. (A slip doesn't break the streak: the streak counts finished games.)
     this.missCount++;
+    logDay(this.p, { slips: 1 });
+    if (this.review && h) { this.review.seen.add(h); this.review.bad.add(h); }
+    if (h && picked && picked !== h) this.mixup(h, picked);
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
     A.tok();
   }
@@ -160,6 +179,18 @@ export class Session {
 
 // Throw this to abort a game when the player leaves mid-way.
 export class ExitError extends Error {}
+// One entry per day played: seconds on screen, games finished, right answers, slips.
+// Kept for 120 days.
+export function dayKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+export function logDay(p, add) {
+  const days = (p.days = p.days || {});
+  const k = dayKey();
+  const d = (days[k] = days[k] || { s: 0, games: 0, right: 0, slips: 0 });
+  for (const [x, n] of Object.entries(add)) d[x] = (d[x] || 0) + n;
+  const keys = Object.keys(days);
+  if (keys.length > 120) keys.sort().slice(0, keys.length - 120).forEach((x) => delete days[x]);
+}
+
 export function guard(s) { if (s.exited) throw new ExitError(); }
 export const calm = (s, pause) => s.calm(pause);
 
@@ -174,9 +205,28 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export function planAdventure(p) {
   ensureUnits(p);
   const u = currentUnit(p);
-  if (!u) return planReview(p);
+  const rv = dailyReview(p, u ? u.chars : []);
+  if (!u) { const r = planReview(p); return rv ? { ...r, steps: [...rv, ...r.steps] } : r; }
   const target = unitLevel(p, u) + 1;
-  return { ...planLevel(p, u, target, { warmup: true }), unit: u, target };
+  const plan = planLevel(p, u, target, { warmup: !rv });       // the review replaces the warm-up
+  return { ...plan, steps: rv ? [...rv, ...plan.steps] : plan.steps, unit: u, target };
+}
+
+// The first Adventure of the day opens with Mochi's review: the hiragana that are due
+// (see reviewDue), weakest first, about three minutes. Hearing and reading, then writing.
+const isToday = (t) => new Date(t).toDateString() === new Date().toDateString();
+export function dailyReview(p, skip = []) {
+  if ((p.stamps || []).some((s) => isToday(s.date))) return null;
+  if (p.reviewDay === new Date().toDateString()) return null;
+  const due = reviewDue(p, skip).slice(0, 8);
+  if (due.length < 2) return null;
+  const heard = due.filter(hasSound);
+  const known = introduced(p);
+  const steps = [{ type: 'review-start', chars: due }];
+  if (heard.length >= 2) steps.push({ type: pick(['listen', 'detective', 'goldfish']), only: heard.slice(0, 6), pool: known.filter(hasSound), count: Math.min(6, heard.length), review: true });
+  steps.push({ type: pick(['picwrite', 'dictation']), only: due.slice(0, 3), pool: known, count: Math.min(3, due.length), review: true });
+  steps.push({ type: 'review-end', chars: due });
+  return steps;
 }
 
 // The games for one level of one pair (also used when a child earns a second level in one go).

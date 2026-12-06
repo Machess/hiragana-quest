@@ -6,9 +6,9 @@ import { KANA } from './data.js';
 import * as L from './learn.js';
 import {
   ROW_CHARS, introduced, mastery, rowUnlocked, rowComplete, kana, updateTrophies, playableWords,
-  STEPS, MASTERED, stepOf, isIntroduced, charState, lookalikePairs, writingMode, introduce, units, BASIC_ROWS, hasSound,
+  STEPS, MASTERED, stepOf, isIntroduced, charState, lookalikePairs, writingMode, introduce, units, BASIC_ROWS, hasSound, reviewed, reviewDue,
 } from './learn.js';
-import { Session, ExitError, planAdventure, planLevel, finishSession } from './session.js';
+import { Session, ExitError, planAdventure, planLevel, finishSession, dailyReview } from './session.js';
 import { levelCheck } from './games/check.js';
 import { hidden } from './games/hidden.js';
 import { tsu } from './games/tsu.js';
@@ -19,6 +19,8 @@ import { goldfish, memory, karuta } from './games/extra.js';
 import { detective, spot, sushi, river, readmatch } from './games/more.js';
 import { animatedKanaSVG } from './trace.js';
 import * as U from './update.js';
+import * as J from './journey.js';
+import { showRoom } from './room.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦊', '🐼', '🐸', '🐱', '🐰', '🐻', '🐧', '🐯', '🐨', '🦉', '🐙', '🦄'];
@@ -150,7 +152,9 @@ function adventurePreview(p) {
   const fresh = L.newCharsForSession(p);
   const units = L.rowUnits(u.row);
   const at = units.indexOf(u);
+  const rv = dailyReview(p, u.chars);
   return el('div', { class: 'adv-preview quest' },
+    rv ? el('div', { class: 'review-note' }, '☀️ First a short review: ', el('span', { class: 'kana' }, rv[0].chars.join(' '))) : null,
     el('div', { class: 'quest-now' }, fresh.length ? 'New: ' : 'Now: ', el('b', { class: 'kana' }, u.chars.join(' ')),
       el('span', {}, ` · Level ${lv + 1} · ${L.LEVELS[lv + 1].icon} ${L.LEVELS[lv + 1].name}`)),
     el('div', { class: 'quest-units' }, ...units.map((x, i) => {
@@ -185,7 +189,8 @@ function showHome(greet = false) {
         el('div', { class: 'home-tiles' },
           tile('Dojo', '🥋', showDojo, n < 1 && !S.settings().openAll),
           tile('My Hiragana', 'あ', showChart),
-          tile('Dressing Room', '👘', () => showDressingRoom()),
+          tile('Journey', '🗾', () => showJourney()),
+          tile('Mochi’s Room', '🏠', () => openRoom()),
           tile('Trophies', '🏆', showTrophies),
           tile('Stamps', '🔴', showStamps),
           townTile(p)))),
@@ -234,7 +239,7 @@ async function runAdventure() {
       if (i > 0) await s.calm(900);   // let the last game finish talking, then a breath
       const r = await runStep(s, step, plan.pool);
       if (s.exited) return;
-      if (step.type !== 'meet') s.cleared();
+      if (!['meet', 'review-start', 'review-end'].includes(step.type)) s.cleared();
       s.nextStep();
       // Nearly everything right first try: offer the next level straight away (once per adventure).
       const answered = s.correctCount + s.missCount;
@@ -256,7 +261,86 @@ async function runAdventure() {
   const result = finishSession(p, s, plan.fresh);
   await stepsSummary(result.climbed);
   await trophyCeremony(result);
+  await journeyTravel();
   await stampEnd(s);
+}
+
+// ---------------- Mochi's Journey ----------------
+// Every gold row is a stop on a trip across Japan; each stop opens a painting in Hidden Hiragana.
+function journeyCtx(onBack) {
+  const p = profile;
+  return {
+    profile: p, screen, backBtn, onBack, canPlay: introduced(p).length > 0,
+    known: (c) => isIntroduced(p, c),
+    // Play Hidden Hiragana in that painting with the hiragana that need it most.
+    play: (scene) => {
+      const known = introduced(p);
+      const weak = [...known].sort((a, b) => L.mastery(p, a) - L.mastery(p, b));
+      const pick = [...new Set([...weak.slice(0, 4), ...known.slice(-3)])].slice(0, 6);
+      runDojo('hidden', pick, () => showJourney(), { scene });
+    },
+  };
+}
+// Mochi travels to every stop reached since the map was last seen (only the latest hop the
+// first time, for a player who was already on the way when the Journey came).
+async function journeyTravel(onBack = () => showHome()) {
+  const p = profile;
+  const n = J.reached(p);
+  if (p.journeySeen == null) p.journeySeen = Math.max(0, n - 1);
+  if (n <= p.journeySeen) return false;
+  const from = Math.max(p.journeySeen, n - 3);
+  p.journeySeen = n;
+  S.save();
+  await J.showJourney(journeyCtx(onBack), { travel: [from, n] });
+  return true;
+}
+async function showJourney() {
+  if (await journeyTravel()) { showJourney(); return; }
+  J.showJourney(journeyCtx(() => showHome()));
+}
+// Mochi's room: furniture bought with koban; the wardrobe is in there too.
+function openRoom() {
+  showRoom({ profile, screen, backBtn, onBack: () => showHome(), dress: () => showDressingRoom('color', undefined, openRoom),
+    known: (c) => isIntroduced(profile, c) });
+}
+
+// ---------------- Mochi's daily review ----------------
+// The first Adventure of the day opens with the hiragana that are due again (spaced review).
+function greetingLine() { const h = new Date().getHours(); return h < 11 ? 'ohayou' : h < 18 ? 'konnichiwa' : 'konbanwa'; }
+function reviewStart(s, { chars }) {
+  s.review = { chars: new Set(chars), seen: new Set(), bad: new Set() };
+  return new Promise((res) => {
+    const go = A.afterSpeech(el('button', { class: 'btn big' }, 'Let’s go!'));
+    const hello = greetingLine();
+    s.view('check-card review',
+      el('h2', {}, '☀️ Review time'),
+      el('div', { class: 'check-kana kana' + (chars.length > 4 || chars.some((h) => h.length > 1) ? ' many' : '') }, ...chars.map((h) => el('span', {}, h))),
+      el('div', { class: 'check-side' }, mochi('happy', 'lg'), el('div', { class: 'bubble' }, ...said(hello), ...said('fukushuu', 'Let’s wake up the hiragana you learned before. A few minutes, then the Adventure!'))),
+      el('div', { class: 'center' }, go));
+    A.say(hello, { lead: 300 });
+    A.say('fukushuu');
+    go.addEventListener('click', res, { once: true });
+  });
+}
+function reviewEnd(s, { chars }) {
+  const p = s.p;
+  const rv = s.review || { seen: new Set(), bad: new Set() };
+  chars.forEach((h) => { if (rv.seen.has(h)) reviewed(p, h, !rv.bad.has(h)); });
+  p.reviewDay = new Date().toDateString();
+  S.save();
+  s.review = null;
+  const good = chars.filter((h) => rv.seen.has(h) && !rv.bad.has(h));
+  return new Promise((res) => {
+    const go = A.afterSpeech(el('button', { class: 'btn big' }, 'On to the Adventure!'));
+    s.view('check-card review-end',
+      el('h2', {}, good.length === chars.filter((h) => rv.seen.has(h)).length ? 'All awake! ☀️' : 'Review done!'),
+      el('div', { class: 'review-list kana' }, ...chars.filter((h) => rv.seen.has(h)).map((h) => el('span', { class: rv.bad.has(h) ? 'again' : 'ok' }, h))),
+      el('p', { class: 'small center' }, 'Green ones come back in a few days. Orange ones come back tomorrow.'),
+      el('div', { class: 'check-side' }, mochi('happy', 'md'), el('div', { class: 'bubble' }, ...said('oboeteta'))),
+      el('div', { class: 'center' }, go));
+    A.say('oboeteta', { lead: 300 });
+    go.addEventListener('click', res, { once: true });
+  });
 }
 
 // "You're doing great — try Level 2 now?" Yes adds the next level's games to this adventure.
@@ -274,7 +358,7 @@ function offerNextLevel(s, level) {
 
 const COUNTS = { trace: 3, listen: 6, goldfish: 6, detective: 5, spot: 4, picwrite: 3, dictation: 3, sushi: 3, readmatch: 4, river: 2 };
 async function runStep(s, step, pool) {
-  const o = { pool: step.pool || pool, boost: step.boost || [], only: step.only || null, count: step.count || COUNTS[step.type] };
+  const o = { pool: step.pool || pool, boost: step.boost || [], only: step.only || null, count: step.count || COUNTS[step.type], scene: step.scene || null };
   if (SOUND_GAMES.has(step.type)) {                // never ask to hear the little っ
     o.pool = o.pool.filter(hasSound);
     if (o.only) o.only = o.only.filter(hasSound);
@@ -282,6 +366,8 @@ async function runStep(s, step, pool) {
   }
   switch (step.type) {
     case 'check': return levelCheck(s, step);
+    case 'review-start': return reviewStart(s, step);
+    case 'review-end': return reviewEnd(s, step);
     case 'meet': return meet(s, step.h);
     case 'trace': return trace(s, o);
     case 'listen': return listen(s, o);
@@ -584,7 +670,7 @@ const DOJO_MAX = 12;
 let dojoLast = { key: '', shown: new Set() };
 
 // Run one Dojo game (or a short mix) on the chosen characters.
-async function runDojo(type, chosen, back) {
+async function runDojo(type, chosen, back, extra = {}) {
   const p = profile;
   const key = [...chosen].sort().join('');
   const seen = dojoLast.key === key ? dojoLast.shown : new Set();
@@ -598,7 +684,7 @@ async function runDojo(type, chosen, back) {
   // With "Open all hiragana", a character that hasn't been met yet is met first.
   sel.filter((h) => !isIntroduced(p, h)).slice(0, 3).forEach((h) => steps.push({ type: 'meet', h }));
   if (type === 'mixed') steps.push(...mixFor(p, pool, sel));
-  else steps.push({ type, only: sel, count: PER_CHAR.has(type) ? Math.min(DOJO_MAX, Math.max(COUNTS[type] || 6, sel.length)) : (COUNTS[type] || 6) });
+  else steps.push({ type, only: sel, count: PER_CHAR.has(type) ? Math.min(DOJO_MAX, Math.max(COUNTS[type] || 6, sel.length)) : (COUNTS[type] || 6), ...extra });
   const s = new Session({ profile: p, root: app, steps: steps.length, onExit: back });
   try {
     for (const [k, st] of steps.entries()) {
@@ -619,7 +705,7 @@ async function runDojo(type, chosen, back) {
   dojoLast = { key, shown: shown.size >= chosen.length ? new Set() : shown };
   await stepsSummary(s.climbed);
   await trophyCeremony(updateTrophies(p));
-  dojoEnd(type, chosen, back);
+  dojoEnd(type, chosen, back, extra);
 }
 
 // A short mix that fits where the chosen characters are on their paths.
@@ -642,9 +728,9 @@ function mixFor(p, pool, sel) {
   return out.slice(0, 4);
 }
 
-function dojoEnd(type, sel, back) {
+function dojoEnd(type, sel, back, extra = {}) {
   const again = A.afterSpeech(el('button', { class: 'btn big' }, 'Again!'));
-  again.onclick = () => runDojo(type, sel, back);
+  again.onclick = () => runDojo(type, sel, back, extra);
   const other = A.afterSpeech(el('button', { class: 'btn soft' }, 'Back'));
   other.onclick = back;
   screen('dojo-end', mochi('happy', 'lg'), el('div', { class: 'bubble' }, ...said('yokudekimashita', 'Nice practice!')),
@@ -698,7 +784,7 @@ function kanaName(p, name) {
     (c === ' ' ? ' ' : el('span', { class: isIntroduced(p, c) ? '' : 'dim' }, c))));
 }
 
-function showDressingRoom(startCat = 'color', startId) {
+function showDressingRoom(startCat = 'color', startId, back = () => showHome()) {
   const p = profile;
   let cat = startCat;
   let selected = startId || W.lookOf(p)[cat] || null;
@@ -824,7 +910,7 @@ function showDressingRoom(startCat = 'color', startId) {
   }
 
   screen('dressing',
-    el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Mochi’s Dressing Room'), purse),
+    el('div', { class: 'topline' }, backBtn(back), el('h2', {}, 'Mochi’s Dressing Room'), purse),
     el('div', { class: 'dr-body' },
       el('div', { class: 'dr-stage' }, el('div', { class: 'dr-rug' }), stageMochi, nameRow, actions, plainBtn),
       el('div', { class: 'dr-shop' }, tabs, grid,
@@ -879,7 +965,7 @@ function showGallery() {
   const n = SCENES.filter((sc) => g[sc.id]).length;
   screen('gallery',
     el('div', { class: 'topline' }, backBtn(showTrophies), el('h2', {}, 'Gallery'), el('span', { class: 'hint-text' }, `${n} of ${SCENES.length} paintings`)),
-    el('p', { class: 'hint-text' }, 'Find the hidden hiragana in a painting (Adventures and the Dojo) and it joins your gallery.'),
+    el('p', { class: 'hint-text' }, 'Find the hidden hiragana in a painting and it joins your gallery. New paintings open on Mochi’s Journey.'),
     el('div', { class: 'gallery-grid' }, ...frames));
 }
 
@@ -927,7 +1013,8 @@ function showParent() {
       }));
     const locked = ROW_CHARS.findIndex((r, i) => !rowUnlocked(p, i));
     return el('details', { class: 'pp' },
-      el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items`),
+      el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items, ${J.reached(p)} of 10 journey stops `,
+        (() => { const b = el('button', { class: 'btn soft pp-progress' }, '📈 Progress'); b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showProgress(p); }; return b; })()),
       (() => { const u = L.currentUnit(p); return u ? el('p', { class: 'small' }, `Now learning ${u.chars.join(' ')}: Level ${L.unitLevel(p, u) + 1} of 3 (${L.LEVELS[L.unitLevel(p, u) + 1].name}).`) : null; })(),
       locked > 0 ? el('p', { class: 'small' }, `Next row (${ROW_CHARS[locked].label}) opens when every pair in the ${ROW_CHARS[locked - 1].label} row has reached Level 3.`) : null,
       table,
@@ -954,6 +1041,87 @@ function showParent() {
     el('section', { class: 'card-sec small' }, el('h3', {}, 'Credits'),
       el('p', {}, 'Voices: VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ. Stroke data: KanjiVG © Ulrich Apel (CC BY-SA 3.0). Fonts: Klee One (Fontworks), M PLUS Rounded 1c (OFL).')),
   );
+}
+
+// ---------------- Progress page (grown-ups) ----------------
+// For one player: hiragana per row, the weakest five and what they get mixed up with,
+// the days played lately and time spent, and a button to practise the weak ones.
+const fmtMin = (sec) => { const m = Math.round(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+function weakest(p, n = 5) {
+  return introduced(p).filter((h) => stepOf(p, h) < MASTERED || mastery(p, h) < 0.9 || mixupsOf(p, h).some((x) => x.n >= 2))
+    .map((h) => [mastery(p, h) - Math.min(0.3, mixupsOf(p, h).reduce((a, x) => a + x.n, 0) * 0.04), h])
+    .sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+}
+function mixupsOf(p, h) {
+  return Object.entries(p.mixups || {}).map(([k, v]) => ({ pair: k.split('|'), n: v.n }))
+    .filter((x) => x.pair.includes(h)).sort((a, b) => b.n - a.n)
+    .map((x) => ({ other: x.pair[0] === h ? x.pair[1] : x.pair[0], n: x.n }));
+}
+function showProgress(p) {
+  const days = p.days || {};
+  const today = new Date();
+  const last14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() - (13 - i)); return d; });
+  const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const week = last14.slice(7).map((d) => days[keyOf(d)]).filter(Boolean);
+  const weekSec = week.reduce((a, d) => a + d.s, 0);
+  const allSec = Object.values(days).reduce((a, d) => a + d.s, 0);
+  const maxSec = Math.max(600, ...last14.map((d) => (days[keyOf(d)] || {}).s || 0));
+  const met = introduced(p);
+  const mastered = met.filter((h) => stepOf(p, h) >= MASTERED).length;
+
+  // Rows: the 46, then any marks rows that have been started.
+  const rows = ROW_CHARS.map((r, ri) => ({ r, ri, met: r.chars.filter((h) => isIntroduced(p, h)).length, star: r.chars.filter((h) => stepOf(p, h) >= MASTERED).length }))
+    .filter((x) => x.ri < BASIC_ROWS || x.met > 0);
+  const rowEl = el('div', { class: 'pg-rows' }, ...rows.map(({ r, ri, met: m, star }) => el('div', { class: 'pg-row' + (rowComplete(p, ri) ? ' gold' : '') },
+    el('span', { class: 'pg-row-label kana' }, r.label),
+    el('span', { class: 'pg-row-chars kana' }, ...r.chars.map((h) => el('span', { class: stepOf(p, h) >= MASTERED ? 'star' : isIntroduced(p, h) ? 'met' : '' }, h))),
+    el('span', { class: 'pg-row-bar' }, el('i', { style: { width: `${(m / r.chars.length) * 100}%` } }), el('b', { style: { width: `${(star / r.chars.length) * 100}%` } })),
+    el('span', { class: 'pg-row-n' }, `${m}/${r.chars.length}`))));
+
+  const weak = weakest(p);
+  const weakEl = weak.length ? el('div', { class: 'pg-weak' }, ...weak.map((h) => {
+    const mix = mixupsOf(p, h)[0];
+    return el('div', { class: 'pg-weak-card' },
+      el('span', { class: 'pg-weak-kana kana' }, h),
+      el('span', { class: 'pg-weak-ring', style: { '--prog': mastery(p, h) } }),
+      el('span', { class: 'pg-weak-step' }, `${STEPS[Math.min(stepOf(p, h), STEPS.length - 1)].icon} ${STEPS[Math.min(stepOf(p, h), STEPS.length - 1)].name}`),
+      mix ? el('span', { class: 'pg-mix kana' }, `mixes up ${h} / ${mix.other}`, el('small', {}, ` ×${mix.n}`)) : el('span', { class: 'pg-mix none' }, 'no mix-ups'));
+  })) : el('p', { class: 'small' }, 'Nothing weak yet. Keep going!');
+
+  const topMix = Object.entries(p.mixups || {}).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+  const mixEl = topMix.length ? el('div', { class: 'pg-mixlist' }, ...topMix.map(([k, v]) => el('span', { class: 'pg-mixpill kana' }, k.replace('|', ' / '), el('small', {}, ` ×${v.n}`)))) : null;
+
+  const bars = el('div', { class: 'pg-days' }, ...last14.map((d) => {
+    const x = days[keyOf(d)];
+    const isToday = keyOf(d) === keyOf(today);
+    return el('div', { class: 'pg-day' + (x ? ' on' : '') + (isToday ? ' today' : '') },
+      el('span', { class: 'pg-day-min' }, x ? `${Math.max(1, Math.round(x.s / 60))}′` : ''),
+      el('span', { class: 'pg-day-bar' }, el('i', { style: { height: `${x ? Math.max(6, (x.s / maxSec) * 100) : 0}%` } })),
+      el('span', { class: 'pg-day-name' }, isToday ? 'today' : d.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)));
+  }));
+
+  const practise = el('button', { class: 'btn big' }, '🎯 Practise these in the Dojo');
+  practise.disabled = !weak.length;
+  practise.onclick = () => {
+    const pick = [...new Set([...weak, ...weak.map((h) => (mixupsOf(p, h)[0] || {}).other).filter((h) => h && isIntroduced(p, h))])].slice(0, 8);
+    p.dojoSel = pick; S.save();
+    profile = p; A.setEchoProfile(p); setLook(W.lookOf(p)); S.setLastProfile(p.id);
+    showDojo();
+  };
+  screen('progress',
+    el('div', { class: 'topline' }, backBtn(showParent), el('span', { class: 'pg-avatar' }, p.avatar), el('h2', {}, `${p.name}’s progress`)),
+    el('div', { class: 'pg-stats' },
+      el('div', { class: 'pg-stat' }, el('b', {}, String(met.length)), 'hiragana met'),
+      el('div', { class: 'pg-stat' }, el('b', {}, String(mastered)), '⭐ mastered'),
+      el('div', { class: 'pg-stat' }, el('b', {}, String(p.stamps.length)), 'adventures'),
+      el('div', { class: 'pg-stat' }, el('b', {}, fmtMin(weekSec)), `this week · ${week.length} day${week.length === 1 ? '' : 's'}`),
+      el('div', { class: 'pg-stat' }, el('b', {}, fmtMin(allSec)), 'in total')),
+    el('div', { class: 'pg-grid' },
+      el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Hiragana per row'), el('p', { class: 'small' }, 'Light: met · dark: ⭐ mastered'), rowEl),
+      el('div', { class: 'pg-col' },
+        el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Needs practice'), weakEl, mixEl ? el('p', { class: 'small' }, 'Most mixed-up pairs:') : null, mixEl, el('div', { class: 'center' }, practise)),
+        el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Last two weeks'), bars,
+          el('p', { class: 'small' }, 'Minutes on screen per day (Adventures, Dojo and Town). Short, regular days work best.')))));
 }
 
 // ---------------- Backup and restore ----------------

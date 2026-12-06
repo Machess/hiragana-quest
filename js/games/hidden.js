@@ -8,21 +8,24 @@ import { record, lookalikesOf, shuffle } from '../learn.js';
 import { guard, calm } from '../session.js';
 import { SCENES } from './scenes.js';
 import { balance, spend } from '../wardrobe.js';
+import { openScenes } from '../journey.js';
 
 const W = 1280 / 1600;                      // picture coordinates → screen
 const FONTS = ['brush', 'brush', 'klee', 'rounded'];
 
-// A random painting, never the same one twice in a row.
-function nextScene(p) {
-  const pick = shuffle(SCENES.filter((x) => x.id !== p.lastScene))[0] || SCENES[0];
+// A random painting from the stops reached on Mochi's Journey, never the same one twice in a row
+// (or the one asked for, from the Journey map).
+function nextScene(p, want) {
+  const open = openScenes(p);
+  const pick = SCENES.find((x) => x.id === want) || shuffle(open.filter((x) => x.id !== p.lastScene))[0] || open[0] || SCENES[0];
   p.lastScene = pick.id;
   S.save();
   return pick;
 }
 
-export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
+export async function hidden(s, { pool, boost = [], only = null, count = 3, scene: sceneId = null }) {
   const p = s.p;
-  const scene = nextScene(p);
+  const scene = nextScene(p, sceneId);
   // What to find: every chosen hiragana (Dojo), or the ones being practised (Adventure),
   // as many as the painting has room for. Fewer than 5: two of each (three if only one).
   const free = scene.spots.filter((x) => x.y * W > 118);      // never under the top bar
@@ -158,7 +161,7 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
           if (--left === 0) done();
         } else {
           // A look-alike: say what it is. The first time counts as a slip.
-          if (!missed.has(it)) { missed.add(it); s.miss(null); }
+          if (!missed.has(it)) { missed.add(it); s.miss(null); s.mixup(targets.find((t) => lookalikesOf(t).includes(it.h)), it.h); }
           it.el.classList.remove('nope'); void it.el.offsetWidth; it.el.classList.add('nope');
           A.sayKana(it.h, { interrupt: true });
           bub.replaceChildren(el('span', { class: 'said-ja kana' }, it.h), el('span', { class: 'said-en' }, 'A look-alike! Not one we are looking for.'));

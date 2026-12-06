@@ -178,7 +178,7 @@ export async function listen(s, { pool, boost = [], only = null, count = 6 }) {
             await wait(1400);
             done();
           } else {
-            if (firstTry) { record(p, h, 'hear', false); s.miss(h); }
+            if (firstTry) { record(p, h, 'hear', false); s.miss(h, o); }
             firstTry = false;
             t.classList.add('nope');
             t.disabled = true;

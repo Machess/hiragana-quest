@@ -105,7 +105,7 @@ export async function goldfish(s, { pool, boost = [], only = null, count = 6 }) 
             await wait(1300);
             done();
           } else {
-            if (firstTry) { record(p, h, 'hear', false); s.miss(h); }
+            if (firstTry) { record(p, h, 'hear', false); s.miss(h, f.c); }
             firstTry = false;
             A.splash();
             f.dart = true;
@@ -261,7 +261,7 @@ export async function karuta(s, { pool, boost = [], only = null, players }) {
               sd.side.classList.add('wait');
               const pr = players[i].profile;
               if (pr) record(pr, h, 'hear', false);
-              if (i === 0 || !solo) s.miss(h);
+              if (i === 0 || !solo) s.miss(h, ch);
               setTimeout(() => { sd.locked = false; sd.side.classList.remove('wait'); }, 900);
             }
           };

@@ -132,6 +132,28 @@ export function introduce(p, h) {
 
 export const introduced = (p) => KANA.map((k) => k.h).filter((h) => isIntroduced(p, h));
 
+// ---------------- Spaced review ----------------
+// Every learned hiragana has a review interval: 1 day after it is met, then longer each time
+// it is remembered in a review (1 → 2 → 5 → 11 → 24 → 30 days), back to 1 day when it is
+// missed. The first Adventure of the day opens with the ones that are due.
+const DAY = 864e5;
+const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+export function reviewDue(p, skip = []) {
+  const today = startOfDay(Date.now());
+  return introduced(p).filter((h) => {
+    if (skip.includes(h)) return false;
+    const c = charState(p, h);
+    if (c.step < S.copy) return false;                            // still being met and traced
+    const last = startOfDay(c.rvAt || c.intro || c.last || 0);
+    return (today - last) / DAY >= (c.iv || 1);
+  }).sort((a, b) => mastery(p, a) - mastery(p, b));
+}
+export function reviewed(p, h, ok) {
+  const c = charState(p, h);
+  c.iv = ok ? Math.min(30, Math.round((c.iv || 1) * 2.2)) : 1;
+  c.rvAt = Date.now();
+}
+
 // ---------------- Pairs and levels ----------------
 // Hiragana are learned two at a time (あい, うえ, お …), one row at a time. Each pair climbs
 // three levels; a level is passed when its characters have done the practice it needs AND

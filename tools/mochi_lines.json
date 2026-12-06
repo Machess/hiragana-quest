@@ -1,31 +1,299 @@
 [
- {"id": "sugoi", "ja": "すごい！", "en": "Amazing!", "kk": "アメイジング！"},
- {"id": "yattane", "ja": "やったね！", "en": "You did it!", "kk": "ユー ディド イット！"},
- {"id": "jouzu", "ja": "じょうず！", "en": "Well done!", "kk": "ウェル ダン！"},
- {"id": "iine", "ja": "いいね！", "en": "Nice!", "kk": "ナイス！"},
- {"id": "pittari", "ja": "ぴったり！", "en": "Perfect!", "kk": "パーフェクト！"},
- {"id": "kirei", "ja": "きれい！", "en": "Beautiful!", "kk": "ビューティフル！", "new": true},
- {"id": "mouikkai", "ja": "もう いっかい！", "en": "One more time!", "kk": "ワン モア タイム！"},
- {"id": "dorekana", "ja": "どれかな？", "en": "Which one?", "kk": "ウィッチ ワン？"},
- {"id": "kaitemiyou", "ja": "かいて みよう！", "en": "Let's write it!", "kk": "レッツ ライト イット！"},
- {"id": "atarashii", "ja": "あたらしい ひらがなだよ！", "en": "A new hiragana!", "kk": "ア ニュー ヒラガナ！"},
- {"id": "trophy", "ja": "トロフィー ゲット！", "en": "You got a trophy!", "kk": "ユー ガット ア トロフィー！"},
- {"id": "ganbatta", "ja": "きょうも がんばったね！", "en": "Great work today!", "kk": "グレート ワーク トゥデイ！"},
- {"id": "streak5", "ja": "ごかい れんぞく！", "en": "Five in a row!", "kk": "ファイブ イン ア ロウ！"},
- {"id": "streak10", "ja": "じゅっかい れんぞく！", "en": "Ten in a row!", "kk": "テン イン ア ロウ！"},
- {"id": "totta", "ja": "とった！", "en": "Got it!", "kk": "ガット イット！"},
- {"id": "konnichiwa", "ja": "こんにちは！", "en": "Hello!", "kk": "ハロー！"},
- {"id": "yokudekimashita", "ja": "よく できました！", "en": "Very good!", "kk": "ベリー グッド！"},
- {"id": "oyasumi", "ja": "おつかれさま！ また あしたね！", "en": "Good work! See you tomorrow!", "kk": "グッド ワーク！ シー ユー トゥモロー！"},
- {"id": "kawaii", "ja": "かわいい！", "en": "Cute!", "kk": "キュート！"},
- {"id": "niau", "ja": "にあうね！", "en": "It suits you!", "kk": "イット スーツ ユー！"},
- {"id": "arigatou", "ja": "ありがとう！", "en": "Thank you!", "kk": "サンキュー！"},
- {"id": "oishii", "ja": "おいしい！", "en": "Yummy!", "kk": "ヤミー！"},
- {"id": "tsuita", "ja": "ついた！", "en": "We made it!", "kk": "ウィー メイド イット！"},
- {"id": "mitsuketa", "ja": "みつけた！", "en": "Found it!", "kk": "ファウンド イット！"},
- {"id": "dorenooto", "ja": "どの おとかな？", "en": "Which sound?", "kk": "ウィッチ サウンド？"},
- {"id": "chigau", "ja": "ちがうの、どれ？", "en": "Which one is different?", "kk": "ウィッチ ワン イズ ディファレント？"},
- {"id": "c_ninja", "ja": "にんにん！", "en": "Nin-nin! Ninja Mochi!", "kk": "ニンニン！ ニンジャ モチ！", "new": true},
- {"id": "c_samurai", "ja": "みごと！", "en": "Splendid!", "kk": "スプレンディッド！", "new": true},
- {"id": "c_chef", "ja": "へい、らっしゃい！", "en": "Welcome!", "kk": "ウェルカム！", "new": true}
+ {
+  "id": "sugoi",
+  "ja": "すごい！",
+  "en": "Amazing!",
+  "kk": "アメイジング！"
+ },
+ {
+  "id": "yattane",
+  "ja": "やったね！",
+  "en": "You did it!",
+  "kk": "ユー ディド イット！"
+ },
+ {
+  "id": "jouzu",
+  "ja": "じょうず！",
+  "en": "Well done!",
+  "kk": "ウェル ダン！"
+ },
+ {
+  "id": "iine",
+  "ja": "いいね！",
+  "en": "Nice!",
+  "kk": "ナイス！"
+ },
+ {
+  "id": "pittari",
+  "ja": "ぴったり！",
+  "en": "Perfect!",
+  "kk": "パーフェクト！"
+ },
+ {
+  "id": "kirei",
+  "ja": "きれい！",
+  "en": "Beautiful!",
+  "kk": "ビューティフル！",
+  "new": true
+ },
+ {
+  "id": "mouikkai",
+  "ja": "もう いっかい！",
+  "en": "One more time!",
+  "kk": "ワン モア タイム！"
+ },
+ {
+  "id": "dorekana",
+  "ja": "どれかな？",
+  "en": "Which one?",
+  "kk": "ウィッチ ワン？"
+ },
+ {
+  "id": "kaitemiyou",
+  "ja": "かいて みよう！",
+  "en": "Let's write it!",
+  "kk": "レッツ ライト イット！"
+ },
+ {
+  "id": "atarashii",
+  "ja": "あたらしい ひらがなだよ！",
+  "en": "A new hiragana!",
+  "kk": "ア ニュー ヒラガナ！"
+ },
+ {
+  "id": "trophy",
+  "ja": "トロフィー ゲット！",
+  "en": "You got a trophy!",
+  "kk": "ユー ガット ア トロフィー！"
+ },
+ {
+  "id": "ganbatta",
+  "ja": "きょうも がんばったね！",
+  "en": "Great work today!",
+  "kk": "グレート ワーク トゥデイ！"
+ },
+ {
+  "id": "streak5",
+  "ja": "ごかい れんぞく！",
+  "en": "Five in a row!",
+  "kk": "ファイブ イン ア ロウ！"
+ },
+ {
+  "id": "streak10",
+  "ja": "じゅっかい れんぞく！",
+  "en": "Ten in a row!",
+  "kk": "テン イン ア ロウ！"
+ },
+ {
+  "id": "totta",
+  "ja": "とった！",
+  "en": "Got it!",
+  "kk": "ガット イット！"
+ },
+ {
+  "id": "konnichiwa",
+  "ja": "こんにちは！",
+  "en": "Hello!",
+  "kk": "ハロー！"
+ },
+ {
+  "id": "yokudekimashita",
+  "ja": "よく できました！",
+  "en": "Very good!",
+  "kk": "ベリー グッド！"
+ },
+ {
+  "id": "oyasumi",
+  "ja": "おつかれさま！ また あしたね！",
+  "en": "Good work! See you tomorrow!",
+  "kk": "グッド ワーク！ シー ユー トゥモロー！"
+ },
+ {
+  "id": "kawaii",
+  "ja": "かわいい！",
+  "en": "Cute!",
+  "kk": "キュート！"
+ },
+ {
+  "id": "niau",
+  "ja": "にあうね！",
+  "en": "It suits you!",
+  "kk": "イット スーツ ユー！"
+ },
+ {
+  "id": "arigatou",
+  "ja": "ありがとう！",
+  "en": "Thank you!",
+  "kk": "サンキュー！"
+ },
+ {
+  "id": "oishii",
+  "ja": "おいしい！",
+  "en": "Yummy!",
+  "kk": "ヤミー！"
+ },
+ {
+  "id": "tsuita",
+  "ja": "ついた！",
+  "en": "We made it!",
+  "kk": "ウィー メイド イット！"
+ },
+ {
+  "id": "mitsuketa",
+  "ja": "みつけた！",
+  "en": "Found it!",
+  "kk": "ファウンド イット！"
+ },
+ {
+  "id": "dorenooto",
+  "ja": "どの おとかな？",
+  "en": "Which sound?",
+  "kk": "ウィッチ サウンド？"
+ },
+ {
+  "id": "chigau",
+  "ja": "ちがうの、どれ？",
+  "en": "Which one is different?",
+  "kk": "ウィッチ ワン イズ ディファレント？"
+ },
+ {
+  "id": "c_ninja",
+  "ja": "にんにん！",
+  "en": "Nin-nin! Ninja Mochi!",
+  "kk": "ニンニン！ ニンジャ モチ！",
+  "new": true
+ },
+ {
+  "id": "c_samurai",
+  "ja": "みごと！",
+  "en": "Splendid!",
+  "kk": "スプレンディッド！",
+  "new": true
+ },
+ {
+  "id": "c_chef",
+  "ja": "へい、らっしゃい！",
+  "en": "Welcome!",
+  "kk": "ウェルカム！",
+  "new": true
+ },
+ {
+  "id": "ohayou",
+  "ja": "おはよう！",
+  "en": "Good morning!",
+  "kk": "グッド モーニング！",
+  "new": true
+ },
+ {
+  "id": "konbanwa",
+  "ja": "こんばんは！",
+  "en": "Good evening!",
+  "kk": "グッド イブニング！",
+  "new": true
+ },
+ {
+  "id": "fukushuu",
+  "ja": "ふくしゅう しよう！",
+  "en": "Let's review!",
+  "kk": "レッツ リビュー！",
+  "new": true
+ },
+ {
+  "id": "oboeteta",
+  "ja": "ちゃんと おぼえてたね！",
+  "en": "You remembered!",
+  "kk": "ユー リメンバード！",
+  "new": true
+ },
+ {
+  "id": "j_tokyo",
+  "ja": "ここは とうきょう！",
+  "en": "This is Tokyo!",
+  "kk": "ディス イズ トーキョー！",
+  "new": true
+ },
+ {
+  "id": "j_fuji",
+  "ja": "ここは ふじさん！",
+  "en": "This is Mount Fuji!",
+  "kk": "ディス イズ マウント フジ！",
+  "new": true
+ },
+ {
+  "id": "j_shirakawa",
+  "ja": "ここは しらかわごう！",
+  "en": "This is Shirakawa-go!",
+  "kk": "ディス イズ シラカワゴー！",
+  "new": true
+ },
+ {
+  "id": "j_kyoto",
+  "ja": "ここは きょうと！",
+  "en": "This is Kyoto!",
+  "kk": "ディス イズ キョート！",
+  "new": true
+ },
+ {
+  "id": "j_nara",
+  "ja": "ここは なら！",
+  "en": "This is Nara!",
+  "kk": "ディス イズ ナラ！",
+  "new": true
+ },
+ {
+  "id": "j_himeji",
+  "ja": "ここは ひめじ！",
+  "en": "This is Himeji!",
+  "kk": "ディス イズ ヒメジ！",
+  "new": true
+ },
+ {
+  "id": "j_miyajima",
+  "ja": "ここは みやじま！",
+  "en": "This is Miyajima!",
+  "kk": "ディス イズ ミヤジマ！",
+  "new": true
+ },
+ {
+  "id": "j_nagasaki",
+  "ja": "ここは ながさき！",
+  "en": "This is Nagasaki!",
+  "kk": "ディス イズ ナガサキ！",
+  "new": true
+ },
+ {
+  "id": "j_okinawa",
+  "ja": "ここは おきなわ！",
+  "en": "This is Okinawa!",
+  "kk": "ディス イズ オキナワ！",
+  "new": true
+ },
+ {
+  "id": "j_hokkaido",
+  "ja": "ここは ほっかいどう！",
+  "en": "This is Hokkaido!",
+  "kk": "ディス イズ ホッカイドー！",
+  "new": true
+ },
+ {
+  "id": "tadaima",
+  "ja": "ただいま、とうきょう！",
+  "en": "Home again, Tokyo!",
+  "kk": "ホーム アゲイン、トーキョー！",
+  "new": true
+ },
+ {
+  "id": "shuppatsu",
+  "ja": "しゅっぱつ！",
+  "en": "Off we go!",
+  "kk": "オフ ウィー ゴー！",
+  "new": true
+ },
+ {
+  "id": "heya",
+  "ja": "わたしの へや！",
+  "en": "My room!",
+  "kk": "マイ ルーム！",
+  "new": true
+ }
 ]
