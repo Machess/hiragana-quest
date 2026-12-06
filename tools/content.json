@@ -459,6 +459,596 @@
    "emoji": "📖",
    "meaning": "book",
    "idx": 1
+  },
+  {
+   "h": "が",
+   "r": "ga",
+   "k": "ガ'",
+   "word": "がっこう",
+   "wordText": "学校",
+   "emoji": "🏫",
+   "meaning": "school",
+   "idx": 0
+  },
+  {
+   "h": "ぎ",
+   "r": "gi",
+   "k": "ギ'",
+   "word": "うさぎ",
+   "wordText": "うさぎ",
+   "emoji": "🐇",
+   "meaning": "rabbit",
+   "idx": 2
+  },
+  {
+   "h": "ぐ",
+   "r": "gu",
+   "k": "グ'",
+   "word": "どんぐり",
+   "wordText": "どんぐり",
+   "emoji": "🌰",
+   "meaning": "acorn",
+   "idx": 2
+  },
+  {
+   "h": "げ",
+   "r": "ge",
+   "k": "ゲ'",
+   "word": "とかげ",
+   "wordText": "とかげ",
+   "emoji": "🦎",
+   "meaning": "lizard",
+   "idx": 2
+  },
+  {
+   "h": "ご",
+   "r": "go",
+   "k": "ゴ'",
+   "word": "ごはん",
+   "wordText": "ご飯",
+   "emoji": "🍚",
+   "meaning": "rice",
+   "idx": 0
+  },
+  {
+   "h": "ざ",
+   "r": "za",
+   "k": "ザ'",
+   "word": "ざりがに",
+   "wordText": "ザリガニ",
+   "emoji": "🦞",
+   "meaning": "crayfish",
+   "idx": 0
+  },
+  {
+   "h": "じ",
+   "r": "ji",
+   "k": "ジ'",
+   "word": "じてんしゃ",
+   "wordText": "自転車",
+   "emoji": "🚲",
+   "meaning": "bicycle",
+   "idx": 0
+  },
+  {
+   "h": "ず",
+   "r": "zu",
+   "k": "ズ'",
+   "word": "ずぼん",
+   "wordText": "ズボン",
+   "emoji": "👖",
+   "meaning": "trousers",
+   "idx": 0
+  },
+  {
+   "h": "ぜ",
+   "r": "ze",
+   "k": "ゼ'",
+   "word": "かぜ",
+   "wordText": "風",
+   "emoji": "🌬️",
+   "meaning": "wind",
+   "idx": 1
+  },
+  {
+   "h": "ぞ",
+   "r": "zo",
+   "k": "ゾ'",
+   "word": "ぞう",
+   "wordText": "象",
+   "emoji": "🐘",
+   "meaning": "elephant",
+   "idx": 0
+  },
+  {
+   "h": "だ",
+   "r": "da",
+   "k": "ダ'",
+   "word": "だんご",
+   "wordText": "団子",
+   "emoji": "🍡",
+   "meaning": "dumplings",
+   "idx": 0
+  },
+  {
+   "h": "ぢ",
+   "r": "dji",
+   "k": "ジ'",
+   "word": "ちぢむ",
+   "wordText": "縮む",
+   "emoji": "🤏",
+   "meaning": "to shrink",
+   "idx": 1
+  },
+  {
+   "h": "づ",
+   "r": "dzu",
+   "k": "ズ'",
+   "word": "つづみ",
+   "wordText": "鼓",
+   "emoji": "🪘",
+   "meaning": "hand drum",
+   "idx": 1
+  },
+  {
+   "h": "で",
+   "r": "de",
+   "k": "デ'",
+   "word": "でんしゃ",
+   "wordText": "電車",
+   "emoji": "🚃",
+   "meaning": "train",
+   "idx": 0
+  },
+  {
+   "h": "ど",
+   "r": "do",
+   "k": "ド'",
+   "word": "どうぶつ",
+   "wordText": "動物",
+   "emoji": "🦁",
+   "meaning": "animals",
+   "idx": 0
+  },
+  {
+   "h": "ば",
+   "r": "ba",
+   "k": "バ'",
+   "word": "ばなな",
+   "wordText": "バナナ",
+   "emoji": "🍌",
+   "meaning": "banana",
+   "idx": 0
+  },
+  {
+   "h": "び",
+   "r": "bi",
+   "k": "ビ'",
+   "word": "えび",
+   "wordText": "海老",
+   "emoji": "🦐",
+   "meaning": "shrimp",
+   "idx": 1
+  },
+  {
+   "h": "ぶ",
+   "r": "bu",
+   "k": "ブ'",
+   "word": "ぶどう",
+   "wordText": "ぶどう",
+   "emoji": "🍇",
+   "meaning": "grapes",
+   "idx": 0
+  },
+  {
+   "h": "べ",
+   "r": "be",
+   "k": "ベ'",
+   "word": "べんとう",
+   "wordText": "弁当",
+   "emoji": "🍱",
+   "meaning": "lunch box",
+   "idx": 0
+  },
+  {
+   "h": "ぼ",
+   "r": "bo",
+   "k": "ボ'",
+   "word": "ぼうし",
+   "wordText": "帽子",
+   "emoji": "🧢",
+   "meaning": "hat",
+   "idx": 0
+  },
+  {
+   "h": "ぱ",
+   "r": "pa",
+   "k": "パ'",
+   "word": "ぱんだ",
+   "wordText": "パンダ",
+   "emoji": "🐼",
+   "meaning": "panda",
+   "idx": 0
+  },
+  {
+   "h": "ぴ",
+   "r": "pi",
+   "k": "ピ'",
+   "word": "ぴあの",
+   "wordText": "ピアノ",
+   "emoji": "🎹",
+   "meaning": "piano",
+   "idx": 0
+  },
+  {
+   "h": "ぷ",
+   "r": "pu",
+   "k": "プ'",
+   "word": "てんぷら",
+   "wordText": "天ぷら",
+   "emoji": "🍤",
+   "meaning": "tempura",
+   "idx": 2
+  },
+  {
+   "h": "ぺ",
+   "r": "pe",
+   "k": "ペ'",
+   "word": "ぺんぎん",
+   "wordText": "ペンギン",
+   "emoji": "🐧",
+   "meaning": "penguin",
+   "idx": 0
+  },
+  {
+   "h": "ぽ",
+   "r": "po",
+   "k": "ポ'",
+   "word": "たんぽぽ",
+   "wordText": "タンポポ",
+   "emoji": "🌼",
+   "meaning": "dandelion",
+   "idx": 2
+  },
+  {
+   "h": "っ",
+   "r": "xtsu",
+   "k": "チイサイ/ツ'",
+   "word": "きって",
+   "wordText": "切手",
+   "emoji": "📮",
+   "meaning": "stamp",
+   "idx": 1
+  },
+  {
+   "h": "きゃ",
+   "r": "kya",
+   "k": "キャ'",
+   "word": "きゃべつ",
+   "wordText": "キャベツ",
+   "emoji": "🥬",
+   "meaning": "cabbage",
+   "idx": 0
+  },
+  {
+   "h": "きゅ",
+   "r": "kyu",
+   "k": "キュ'",
+   "word": "きゅうり",
+   "wordText": "キュウリ",
+   "emoji": "🥒",
+   "meaning": "cucumber",
+   "idx": 0
+  },
+  {
+   "h": "きょ",
+   "r": "kyo",
+   "k": "キョ'",
+   "word": "きょうりゅう",
+   "wordText": "恐竜",
+   "emoji": "🦕",
+   "meaning": "dinosaur",
+   "idx": 0
+  },
+  {
+   "h": "しゃ",
+   "r": "sha",
+   "k": "シャ'",
+   "word": "しゃしん",
+   "wordText": "写真",
+   "emoji": "📷",
+   "meaning": "photo",
+   "idx": 0
+  },
+  {
+   "h": "しゅ",
+   "r": "shu",
+   "k": "シュ'",
+   "word": "しゅくだい",
+   "wordText": "宿題",
+   "emoji": "📝",
+   "meaning": "homework",
+   "idx": 0
+  },
+  {
+   "h": "しょ",
+   "r": "sho",
+   "k": "ショ'",
+   "word": "しょうぼうしゃ",
+   "wordText": "消防車",
+   "emoji": "🚒",
+   "meaning": "fire engine",
+   "idx": 0
+  },
+  {
+   "h": "ちゃ",
+   "r": "cha",
+   "k": "チャ'",
+   "word": "おちゃ",
+   "wordText": "お茶",
+   "emoji": "🍵",
+   "meaning": "green tea",
+   "idx": 1
+  },
+  {
+   "h": "ちゅ",
+   "r": "chu",
+   "k": "チュ'",
+   "word": "ちゅうしゃじょう",
+   "wordText": "駐車場",
+   "emoji": "🅿️",
+   "meaning": "car park",
+   "idx": 0
+  },
+  {
+   "h": "ちょ",
+   "r": "cho",
+   "k": "チョ'",
+   "word": "ちょきん",
+   "wordText": "貯金",
+   "emoji": "🐷",
+   "meaning": "savings",
+   "idx": 0
+  },
+  {
+   "h": "にゃ",
+   "r": "nya",
+   "k": "ニャ'",
+   "word": "にゃんこ",
+   "wordText": "にゃんこ",
+   "emoji": "🐱",
+   "meaning": "kitty",
+   "idx": 0
+  },
+  {
+   "h": "にゅ",
+   "r": "nyu",
+   "k": "ニュ'",
+   "word": "にゅうがく",
+   "wordText": "入学",
+   "emoji": "🎒",
+   "meaning": "starting school",
+   "idx": 0
+  },
+  {
+   "h": "にょ",
+   "r": "nyo",
+   "k": "ニョ'",
+   "word": "にょろにょろ",
+   "wordText": "にょろにょろ",
+   "emoji": "🐍",
+   "meaning": "wiggly",
+   "idx": 0
+  },
+  {
+   "h": "ひゃ",
+   "r": "hya",
+   "k": "ヒャ'",
+   "word": "ひゃく",
+   "wordText": "百",
+   "emoji": "💯",
+   "meaning": "hundred",
+   "idx": 0
+  },
+  {
+   "h": "ひゅ",
+   "r": "hyu",
+   "k": "ヒュ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "ひょ",
+   "r": "hyo",
+   "k": "ヒョ'",
+   "word": "ひょう",
+   "wordText": "豹",
+   "emoji": "🐆",
+   "meaning": "leopard",
+   "idx": 0
+  },
+  {
+   "h": "みゃ",
+   "r": "mya",
+   "k": "ミャ'",
+   "word": "みゃく",
+   "wordText": "脈",
+   "emoji": "💓",
+   "meaning": "pulse",
+   "idx": 0
+  },
+  {
+   "h": "みゅ",
+   "r": "myu",
+   "k": "ミュ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "みょ",
+   "r": "myo",
+   "k": "ミョ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "りゃ",
+   "r": "rya",
+   "k": "リャ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "りゅ",
+   "r": "ryu",
+   "k": "リュ'",
+   "word": "りゅう",
+   "wordText": "竜",
+   "emoji": "🐉",
+   "meaning": "dragon",
+   "idx": 0
+  },
+  {
+   "h": "りょ",
+   "r": "ryo",
+   "k": "リョ'",
+   "word": "りょこう",
+   "wordText": "旅行",
+   "emoji": "🧳",
+   "meaning": "trip",
+   "idx": 0
+  },
+  {
+   "h": "ぎゃ",
+   "r": "gya",
+   "k": "ギャ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "ぎゅ",
+   "r": "gyu",
+   "k": "ギュ'",
+   "word": "ぎゅうにゅう",
+   "wordText": "牛乳",
+   "emoji": "🥛",
+   "meaning": "milk",
+   "idx": 0
+  },
+  {
+   "h": "ぎょ",
+   "r": "gyo",
+   "k": "ギョ'",
+   "word": "きんぎょ",
+   "wordText": "金魚",
+   "emoji": "🐠",
+   "meaning": "goldfish",
+   "idx": 2
+  },
+  {
+   "h": "じゃ",
+   "r": "ja",
+   "k": "ジャ'",
+   "word": "じゃがいも",
+   "wordText": "ジャガイモ",
+   "emoji": "🥔",
+   "meaning": "potato",
+   "idx": 0
+  },
+  {
+   "h": "じゅ",
+   "r": "ju",
+   "k": "ジュ'",
+   "word": "じゅうす",
+   "wordText": "ジュース",
+   "emoji": "🧃",
+   "meaning": "juice",
+   "idx": 0
+  },
+  {
+   "h": "じょ",
+   "r": "jo",
+   "k": "ジョ'",
+   "word": "じょうず",
+   "wordText": "上手",
+   "emoji": "👍",
+   "meaning": "good at it",
+   "idx": 0
+  },
+  {
+   "h": "びゃ",
+   "r": "bya",
+   "k": "ビャ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "びゅ",
+   "r": "byu",
+   "k": "ビュ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "びょ",
+   "r": "byo",
+   "k": "ビョ'",
+   "word": "びょういん",
+   "wordText": "病院",
+   "emoji": "🏥",
+   "meaning": "hospital",
+   "idx": 0
+  },
+  {
+   "h": "ぴゃ",
+   "r": "pya",
+   "k": "ピャ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "ぴゅ",
+   "r": "pyu",
+   "k": "ピュ'",
+   "word": "",
+   "wordText": "",
+   "emoji": "",
+   "meaning": "",
+   "idx": 0
+  },
+  {
+   "h": "ぴょ",
+   "r": "pyo",
+   "k": "ピョ'",
+   "word": "ぴょんぴょん",
+   "wordText": "ぴょんぴょん",
+   "emoji": "🐸",
+   "meaning": "hop hop",
+   "idx": 0
   }
  ],
  "rows": [
@@ -510,6 +1100,91 @@
   {
    "id": "wa",
    "label": "わ",
+   "size": 3
+  },
+  {
+   "id": "ga",
+   "label": "が",
+   "size": 5
+  },
+  {
+   "id": "za",
+   "label": "ざ",
+   "size": 5
+  },
+  {
+   "id": "da",
+   "label": "だ",
+   "size": 5
+  },
+  {
+   "id": "ba",
+   "label": "ば",
+   "size": 5
+  },
+  {
+   "id": "pa",
+   "label": "ぱ",
+   "size": 5
+  },
+  {
+   "id": "xtsu",
+   "label": "っ",
+   "size": 1
+  },
+  {
+   "id": "kya",
+   "label": "きゃ",
+   "size": 3
+  },
+  {
+   "id": "sha",
+   "label": "しゃ",
+   "size": 3
+  },
+  {
+   "id": "cha",
+   "label": "ちゃ",
+   "size": 3
+  },
+  {
+   "id": "nya",
+   "label": "にゃ",
+   "size": 3
+  },
+  {
+   "id": "hya",
+   "label": "ひゃ",
+   "size": 3
+  },
+  {
+   "id": "mya",
+   "label": "みゃ",
+   "size": 3
+  },
+  {
+   "id": "rya",
+   "label": "りゃ",
+   "size": 3
+  },
+  {
+   "id": "gya",
+   "label": "ぎゃ",
+   "size": 3
+  },
+  {
+   "id": "ja",
+   "label": "じゃ",
+   "size": 3
+  },
+  {
+   "id": "bya",
+   "label": "びゃ",
+   "size": 3
+  },
+  {
+   "id": "pya",
+   "label": "ぴゃ",
    "size": 3
   }
  ],

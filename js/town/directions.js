@@ -5,8 +5,8 @@
 // ひだり / みぎ signs beside Mochi to help.
 import { el, wait, said, petals, mochiSVG } from '../ui.js';
 import * as A from '../audio.js';
-import { record, shuffle } from '../learn.js';
-import { BASIC, quiet, topic, bubbleLine, replayBtn, shake, lessonList, readableText } from './common.js';
+import { record, shuffle, units } from '../learn.js';
+import { KNOWN, quiet, topic, bubbleLine, replayBtn, shake, lessonList, readableText } from './common.js';
 
 // ---------------- The town grid ----------------
 const COLS = 5, ROWS = 4;
@@ -356,7 +356,7 @@ async function lessonPlaces(s) {
     for (;;) {
       const [got, b] = await tapPlace(order);
       if (got === k) {
-        if (first) { s.correct(null); [...word(k).ja].forEach((h) => BASIC.has(h) && record(s.p, h, 'use', true, 0.05)); } else A.chime(0);
+        if (first) { s.correct(null); units(word(k).ja).forEach((h) => KNOWN.has(h) && record(s.p, h, 'use', true, 0.05)); } else A.chime(0);
         b.classList.add('glow'); bub.replaceChildren(...said(`d_${k}`)); A.say(`d_${k}`);
         await A.idle(); b.classList.remove('glow');
         break;

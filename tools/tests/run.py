@@ -5,6 +5,12 @@ import playwright
 URL='http://localhost:8765/'
 SH='/home/claude/test/shots'
 errors=[]
+def units(w):
+    out=[]
+    for c in w:
+        if c in 'ゃゅょ' and out: out[-1]+=c
+        else: out.append(c)
+    return out
 TAKE_BONUS=[True]
 MISS=[float(os.environ.get('MISS','0'))]
 import random, os
@@ -28,7 +34,9 @@ async def step(pg, kind):
     t = await v.get_attribute('data-target')
     if not t: return False
     if kind == 'detective':
-        opts = await v.get_attribute('data-options'); i = opts.index(t)
+        opts = (await v.get_attribute('data-options')).split(',')
+        if t not in opts: return False
+        i = opts.index(t)
         await pg.locator('.det-option .det-pick').nth(i).evaluate(TAP)
     elif kind == 'spot':
         if await pg.locator(f'.spot-cell[data-h="{t}"]').count() == 0:
@@ -36,6 +44,7 @@ async def step(pg, kind):
             print('SPOT DEBUG target', t, info); await shot(pg, 'spot-debug'); return False
         await pg.locator(f'.spot-cell[data-h="{t}"]').first.evaluate(TAP)
     elif kind == 'sushi':
+        t = units(t)
         idx = await pg.locator('.sushi-slot.filled').count()
         if idx >= len(t): return False
         c = t[idx]
@@ -71,6 +80,16 @@ async def play_view(pg, seen):
     if kind == 'none': return kind
     if kind not in seen:
         seen.add(kind); await pg.wait_for_timeout(700); await shot(pg, kind)
+    if kind=='tsu-game':
+        t = await pg.evaluate("(document.querySelector('.view')||{dataset:{}}).dataset.target")
+        if t:
+            w = t.split('#')[0]
+            await pg.wait_for_timeout(500)
+            loc = pg.locator(f'.tsu-card[data-w="{w}"]:not([disabled])')
+            if await loc.count():
+                await loc.click()
+                await pg.wait_for_function("(t) => (document.querySelector('.view')||{dataset:{}}).dataset.target !== t || !document.querySelector('.view.tsu-game')", arg=t, timeout=30000)
+        return kind
     if kind=='hidden-game':
         await pg.wait_for_timeout(800)
         n = await pg.locator('.hide-spot[data-t="1"]:not(.found)').count()
@@ -187,6 +206,17 @@ async def main(mode):
         await shot(pg,'profiles-empty')
         await pg.click('text=New player'); await pg.fill('.name-input','Yuki'); await shot(pg,'new-profile')
         await pg.click('text=Start!'); await pg.wait_for_timeout(900); await shot(pg,'home')
+        if os.environ.get('PRESET'):
+            # start at a later point of the path: PRESET=marks (all 46 gold), PRESET=tsu (up to っ), PRESET=yoon (up to きゃ)
+            await pg.evaluate("""async (preset) => { const L = await import('./js/learn.js');
+              const st = JSON.parse(localStorage.getItem('hiraganaQuest.v1')); const p = st.profiles[0];
+              const stop = { marks: 'ga', tsu: 'xtsu', yoon: 'kya' }[preset];
+              p.units = {}; p.chars = p.chars || {};
+              for (const u of L.UNITS) { if (u.id === stop) break; p.units[u.id] = 3;
+                u.chars.forEach((h) => { p.trophies = p.trophies || {}; p.trophies[h] = 3; p.chars[h] = { hear: 1, read: 1, write: 1, intro: 1, last: Date.now() - 864e5, seen: 30, step: 8, prog: 0, cnt: {} }; }); }
+              p.rowTrophies = {}; L.ROW_CHARS.forEach((r, ri) => { if (L.rowComplete(p, ri)) p.rowTrophies[r.id] = true; });
+              localStorage.setItem('hiraganaQuest.v1', JSON.stringify(st)); }""", os.environ['PRESET'])
+            await pg.reload(); await pg.wait_for_timeout(900); await shot(pg, 'home-preset')
         seen=set()
         await adventure(pg, seen, 's1')
         await pg.wait_for_timeout(600); await shot(pg,'home-after')

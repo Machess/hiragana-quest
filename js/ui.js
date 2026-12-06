@@ -147,6 +147,38 @@ export function mochiSVG(mood = 'idle', look = LOOK) {
   </svg>`;
 }
 
+// Combined sounds (きゃ, しゅ …) are two characters wide. Anything on screen whose whole text
+// is one of them gets the class 'yoon', so tiles and cards can draw it a little narrower.
+const YOON = /^[\u3041-\u3096][ゃゅょ]$/;
+// Places where two characters read fine at the normal size (sentences, words, labels).
+const YOON_KEEP = '.bubble, .meet-word, .pw-word, .cc-word, .find-chip, .hide-spot, .chart-tab, .said-ja, .dojo-sel, .adv-preview, .restore-modal, .hint-menu, .member-label, .word-card, .sentence-line, .check-kana, .tsu-card, .place-label, .toast, .chart-head, .row-dot, .unit-kana, .ceremony-shelf, .shelf';
+function fitYoon(e) {
+  const on = e.childElementCount === 0 && YOON.test(e.textContent) && !e.closest(YOON_KEEP);
+  if (on && !e.dataset.yoonFs) {
+    const fs = parseFloat(getComputedStyle(e).fontSize) || 0;
+    if (!fs) return;
+    e.dataset.yoonFs = fs;
+    e.style.fontSize = `${Math.round(fs * 0.6)}px`;      // two characters in the space of one
+    e.classList.add('yoon');
+  } else if (!on && e.dataset.yoonFs) {
+    e.style.fontSize = ''; delete e.dataset.yoonFs; e.classList.remove('yoon');
+  }
+}
+export function watchYoon(root) {
+  const mark = (n) => {
+    if (n.nodeType !== 1 || !n.isConnected) return;
+    fitYoon(n);
+    n.querySelectorAll('*').forEach((e) => { if (e.childElementCount === 0 && (YOON.test(e.textContent) || e.dataset.yoonFs)) fitYoon(e); });
+  };
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === 'characterData') { const e = m.target.parentElement; if (e) fitYoon(e); }
+      else { m.addedNodes.forEach(mark); if (m.target.nodeType === 1 && m.target.childElementCount === 0) fitYoon(m.target); }
+    }
+  }).observe(root, { childList: true, subtree: true, characterData: true });
+  mark(root);
+}
+
 // A puff of smoke (four soft circles that grow and fade).
 function smoke() {
   return el('span', { class: 'smoke' }, ...[[-22, 10], [20, 6], [0, -14], [-6, 22]].map(([x, y], i) =>
@@ -229,7 +261,7 @@ export function trophySVG(h, level, id = Math.random().toString(36).slice(2, 7),
     <rect x="28" y="82" width="44" height="10" rx="3" fill="url(#${g})"/>
     <rect x="22" y="92" width="56" height="16" rx="4" fill="${locked ? '#cfc9bb' : '#5b4a3a'}"/>
     ${locked && met
-      ? `<text x="50" y="49" text-anchor="middle" font-size="32" fill="#fffaf0" opacity=".9" font-family="Klee One, serif" font-weight="600">${h}</text>`
+      ? `<text x="50" y="${h.length > 1 ? 46 : 49}" text-anchor="middle" font-size="${h.length > 1 ? 21 : 32}" fill="#fffaf0" opacity=".9" font-family="Klee One, serif" font-weight="600">${h}</text>`
       : locked
       ? '<text x="50" y="47" text-anchor="middle" font-size="26" fill="#f5f1e8" font-family="M PLUS Rounded 1c, sans-serif">?</text>'
       : `<text x="50" y="49" text-anchor="middle" font-size="32" fill="${level === 2 ? '#4a5266' : '#fffaf0'}" font-family="Klee One, serif" font-weight="600">${h}</text>`}
@@ -242,7 +274,7 @@ export function lanternSVG(label, lit) {
     <ellipse cx="50" cy="66" rx="40" ry="50" fill="${lit ? '#e4572e' : '#ddd6c6'}"/>
     ${[30, 46, 62, 78, 94].map((y) => `<path d="M12 ${y} Q50 ${y + 6} 88 ${y}" stroke="${lit ? '#b8401f' : '#cbc3b1'}" stroke-width="2" fill="none"/>`).join('')}
     <rect x="34" y="114" width="32" height="10" rx="3" fill="${lit ? '#3b3355' : '#bdb6a6'}"/>
-    <text x="50" y="80" text-anchor="middle" font-size="40" fill="${lit ? '#fff8e8' : '#f3eee3'}" font-family="Klee One, serif" font-weight="600">${label}</text>
+    <text x="50" y="${label.length > 1 ? 76 : 80}" text-anchor="middle" font-size="${label.length > 1 ? 27 : 40}" fill="${lit ? '#fff8e8' : '#f3eee3'}" font-family="Klee One, serif" font-weight="600">${label}</text>
   </svg>`;
 }
 

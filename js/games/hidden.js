@@ -52,7 +52,7 @@ export async function hidden(s, { pool, boost = [], only = null, count = 3 }) {
   const layer = el('div', { class: 'hide-layer' });
   const nodes = items.map((it) => {
     const { spot } = it;
-    const size = Math.max(spot.kind === 'blend' ? 38 : 26, spot.s * W);
+    const size = Math.max(spot.kind === 'blend' ? 38 : 26, spot.s * W) * (it.h.length > 1 ? 0.72 : 1);   // きゃ: two characters
     const font = spot.kind === 'blend' ? 'brush' : FONTS[Math.floor(Math.random() * FONTS.length)];
     const ch = el('span', { class: `hide-ch f-${font} ${spot.kind}`, style: { fontSize: `${size}px`, color: spot.ink, opacity: spot.o ?? 1, transform: `rotate(${spot.r || 0}deg)` } }, it.h);
     const hit = Math.max(64, size * 1.5);

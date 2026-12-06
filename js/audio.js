@@ -51,7 +51,7 @@ export function load(url) {
 }
 
 export function preloadChars(chars) {
-  chars.forEach((h) => { load(kanaUrl(h)); load(wordUrl(h)); });
+  chars.forEach((h) => { load(kanaUrl(h)); if (kana(h).word) load(wordUrl(h)); });
 }
 
 // ---- Speech queue: calm, natural pacing ----
@@ -129,7 +129,7 @@ export function play(url, { interrupt = false, gap = GAP, lead = 0, urls = null,
 export const isSpeaking = () => playing;
 
 export const sayKana = (h, opts) => play(kanaUrl(h), opts);
-export const sayWord = (h, opts) => play(wordUrl(h), opts);
+export const sayWord = (h, opts) => (kana(h).word ? play(wordUrl(h), opts) : Promise.resolve());
 export const sayVocab = (id, opts) => play(`audio/vocab/${id}.mp3`, opts);
 // Mochi's lines: Japanese, then (while the child is still learning the phrase) the same in
 // English with a Japanese accent. Setting 'echo': 'fade' (default) | 'always' | 'off'.

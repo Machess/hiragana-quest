@@ -24,12 +24,30 @@ export const MASTERED = STEPS.length; // step index 8 = mastered
 const byH = Object.fromEntries(KANA.map((k) => [k.h, k]));
 export const kana = (h) => byH[h];
 
+// The first 10 rows are the 46 basic hiragana. After them comes the extra marks path:
+// ゛ ゜ rows (が ざ だ ば ぱ), the little っ, then combined sounds (きゃ しゃ …).
+export const BASIC_ROWS = 10;
 let i = 0;
-export const ROW_CHARS = ROWS.map((r) => {
+export const ROW_CHARS = ROWS.map((r, ri) => {
   const chars = KANA.slice(i, i + r.size).map((k) => k.h);
   i += r.size;
-  return { ...r, chars };
+  const group = ri < BASIC_ROWS ? 'basic' : chars[0].length > 1 ? 'yoon' : 'marks';
+  return { ...r, chars, group };
 });
+export const BASIC = new Set(ROW_CHARS.slice(0, BASIC_ROWS).flatMap((r) => r.chars));
+// A word split into kana units: きゃ, しゅ … are one unit; っ is its own.
+export function units(w) {
+  const out = [];
+  for (const c of w) {
+    if ('ゃゅょ'.includes(c) && out.length) out[out.length - 1] += c;
+    else out.push(c);
+  }
+  return out;
+}
+// The little っ has no sound of its own, so it never appears in hear-and-pick games.
+export const hasSound = (h) => h !== 'っ';
+// The plain form of a marked kana (が → か, ぱ → は), or null.
+export const plainOf = (h) => (h.length === 1 && h.normalize('NFD').length > 1 ? h.normalize('NFD')[0] : null);
 export const rowOf = (h) => ROW_CHARS.find((r) => r.chars.includes(h));
 const today = () => new Date().toDateString();
 
@@ -125,15 +143,24 @@ export const LEVELS = [
   { n: 2, medal: 'Silver', name: 'Hear & Read', icon: '👂', need: S.write },    // past Hear it + Read it
   { n: 3, medal: 'Gold', name: 'Use & Mix', icon: '🍣', need: S.master },        // past Write it + Use it
 ];
-export const UNITS = ROW_CHARS.flatMap((r, ri) => {
-  const out = [];
-  for (let k = 0; k < r.chars.length; k += 2) {
-    out.push({ id: `${r.id}${k / 2}`, row: ri, chars: r.chars.slice(k, k + 2), last: k + 2 >= r.chars.length });
+// Basic rows: pairs. Marks rows: the whole row at once (the shapes are already known, only the
+// marks are new). Combined sounds: two rows together (きゃ row + しゃ row …).
+export const UNITS = [];
+ROW_CHARS.forEach((r, ri) => {
+  if (r.group === 'basic') {
+    for (let k = 0; k < r.chars.length; k += 2) {
+      UNITS.push({ id: `${r.id}${k / 2}`, row: ri, rows: [ri], chars: r.chars.slice(k, k + 2), last: k + 2 >= r.chars.length, group: r.group });
+    }
+  } else if (r.group === 'marks') {
+    UNITS.push({ id: r.id, row: ri, rows: [ri], chars: r.chars, last: true, group: r.group });
+  } else {
+    const prev = UNITS[UNITS.length - 1];
+    if (prev && prev.group === 'yoon' && prev.rows.length === 1) { prev.rows.push(ri); prev.chars = [...prev.chars, ...r.chars]; }
+    else UNITS.push({ id: r.id, row: ri, rows: [ri], chars: [...r.chars], last: true, group: r.group });
   }
-  return out;
 });
 export const unitOf = (h) => UNITS.find((u) => u.chars.includes(h));
-export const rowUnits = (ri) => UNITS.filter((u) => u.row === ri);
+export const rowUnits = (ri) => UNITS.filter((u) => u.rows.includes(ri));
 
 // Saves from before levels: each pair gets the level its characters' path steps already show.
 export function ensureUnits(p) {
@@ -174,6 +201,8 @@ export function levelUp(p, u) {
   return lv;
 }
 
+// Mochi's Town and the extra marks path open when all 46 basic hiragana are gold.
+export const basicDone = (p) => ROW_CHARS.slice(0, BASIC_ROWS).every((r, ri) => rowComplete(p, ri));
 // The next row opens when every pair in the row before has reached Level 3 (gold).
 export function rowUnlocked(p, rowIndex) {
   return rowIndex === 0 || rowComplete(p, rowIndex - 1);
@@ -197,7 +226,7 @@ export function reviewChars(p, chars, n) {
   };
   return chars.map((h) => [score(h), h]).sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1]);
 }
-const wordsWith = (pool, h) => playableWords(pool, { max: 4 }).filter((w) => w.w.includes(h));
+const wordsWith = (pool, h) => playableWords(pool, { max: 4 }).filter((w) => units(w.w).includes(h));
 
 // Weighted pick of practice targets. `only` restricts targets (Dojo picks, single-character practice).
 export function pickTargets(p, pool, n, boost = [], only = null) {
@@ -235,6 +264,15 @@ const LOOKALIKE = [
   ['あ', 'お', 'め', 'ぬ'], ['ぬ', 'め'], ['ね', 'れ', 'わ'], ['き', 'さ', 'ち'], ['さ', 'ち'],
   ['は', 'ほ', 'け'], ['る', 'ろ'], ['い', 'り', 'こ'], ['こ', 'に'], ['う', 'つ', 'ら'],
   ['く', 'へ', 'し'], ['た', 'な'], ['ま', 'も', 'よ'], ['す', 'お'], ['そ', 'て'],
+  // marks: the plain kana and its marked forms (か が, は ば ぱ …), and the little っ
+  ...KANA.filter((k) => plainOf(k.h) && !plainOf(plainOf(k.h))).reduce((m, k) => {
+    const base = plainOf(k.h); const g = m.find((x) => x[0] === base);
+    if (g) g.push(k.h); else m.push([base, k.h]);
+    return m;
+  }, []),
+  ['つ', 'っ'], ['じ', 'ぢ'], ['ず', 'づ'],
+  // combined sounds of the same row (きゃ きゅ きょ), and with the plain kana (き きゃ)
+  ...KANA.filter((k) => k.h.length > 1 && k.h.endsWith('ゃ')).map((k) => [k.h[0], k.h, k.h[0] + 'ゅ', k.h[0] + 'ょ']),
 ];
 // Hiragana that are easy to mix up with h (あ → お, め, ぬ …).
 export const lookalikesOf = (h) => [...new Set(LOOKALIKE.filter((g) => g.includes(h)).flat())].filter((x) => x !== h);
@@ -300,5 +338,5 @@ export function writingMode(p, h) {
 
 export function playableWords(pool, { min = 2, max = 5 } = {}) {
   const set = new Set(pool);
-  return WORDS.filter((w) => w.w.length >= min && w.w.length <= max && [...w.w].every((c) => set.has(c)));
+  return WORDS.filter((w) => { const u = units(w.w); return u.length >= min && u.length <= max && u.every((c) => set.has(c)); });
 }

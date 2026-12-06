@@ -5,7 +5,7 @@ import { safeScreen } from './update.js';
 import { countAnswer, addCoins, EARN, balance } from './wardrobe.js';
 import { kobanPill } from './ui.js';
 import * as A from './audio.js';
-import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars } from './learn.js';
+import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf } from './learn.js';
 import { save } from './store.js';
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -185,15 +185,41 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
   const known = [...new Set([...introduced(p), ...fresh])];
   const rowSoFar = rowUnits(u.row).flatMap((x) => x.chars).filter((h) => known.includes(h));
   const others = known.filter((h) => !u.chars.includes(h));
-  const near = rowSoFar.length >= 2 ? rowSoFar : known;
+  const sounds = known.filter(hasSound);                       // for hear-and-pick games
+  // Extra marks: practise beside the plain kana (か が, は ば ぱ, き きゃ), which is the
+  // difference that matters.
+  const plain = u.group === 'basic' ? [] : u.chars.map((h) => plainOf(h) || (h.length > 1 ? h[0] : null)).filter((h) => h && known.includes(h));
+  const near = [...new Set([...rowSoFar, ...plain])].length >= 2 ? [...new Set([...rowSoFar, ...plain])] : known;
   const steps = [];
 
   // Warm-up: a minute with earlier hiragana (the か row keeps the あ row fresh).
-  if (warmup && others.length >= 2) {
-    const r = reviewChars(p, others, Math.min(4, others.length));
-    steps.push({ type: pick(['listen', 'detective']), only: r, pool: known, count: r.length });
+  const warm = others.filter(hasSound);
+  if (warmup && warm.length >= 2) {
+    const r = reviewChars(p, warm, Math.min(4, warm.length));
+    steps.push({ type: pick(['listen', 'detective']), only: r, pool: sounds, count: r.length });
   }
   fresh.forEach((h) => steps.push({ type: 'meet', h }));
+
+  // The little っ: its own listening game (ねこ or ねっこ?) instead of hear-and-pick.
+  if (u.chars.length === 1 && u.chars[0] === 'っ') {
+    const tsu = ['っ', 'つ'];
+    if (target === 1) {
+      steps.push({ type: 'trace', only: ['っ'], pool: ['っ'], count: 2 });
+      steps.push({ type: 'tsu', count: 5 });
+    } else if (target === 2) {
+      steps.push({ type: 'tsu', count: 6 });
+      steps.push({ type: 'spot', only: ['っ'], pool: tsu, count: 4 });
+      steps.push({ type: 'hidden', only: ['っ', 'つ'], pool: tsu, count: 2 });
+      steps.push({ type: 'trace', only: ['っ'], pool: ['っ'], count: 1 });
+    } else {
+      steps.push({ type: 'tsu', count: 6 });
+      steps.push({ type: 'picwrite', only: ['っ'], pool: known, count: 1 });
+      steps.push({ type: 'dictation', only: ['っ'], pool: known, count: 2 });
+      if (playableWords(known, { max: 4 }).some((w) => units(w.w).includes('っ'))) steps.push({ type: 'sushi', only: ['っ'], pool: known, count: 3 });
+    }
+    steps.push({ type: 'check', unitId: u.id, level: target });
+    return { fresh, pool: known, steps };
+  }
 
   if (target === 1) {
     // Writing rounds still needed for Trace (3) + Copy (2) per character, meeting gives 2.
@@ -202,7 +228,8 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
       const tr = fresh.includes(h) ? 2 : (cnt.trace || 0);
       return a + Math.max(0, 3 - tr) + Math.max(0, 2 - (cnt.copy || 0));
     }, 0);
-    steps.push({ type: 'trace', only: u.chars, pool: u.chars, count: Math.max(2, Math.min(6, left)) });
+    // Marks rows have more characters but known shapes: more writing rounds per adventure.
+    steps.push({ type: 'trace', only: u.chars, pool: u.chars, count: Math.max(2, Math.min(u.group === 'basic' ? 6 : 10, left)) });
     steps.push({ type: 'listen', only: u.chars, pool: u.chars.length > 1 ? u.chars : near, count: 6 });
     if (!fresh.length) steps.push({ type: 'goldfish', only: u.chars, pool: near, count: 6 });
   } else if (target === 2) {
@@ -211,12 +238,12 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
     steps.push({ type: 'trace', only: u.chars, pool: u.chars, count: u.chars.length });
     steps.push(near.length >= 3 ? { type: pick(['memory', 'detective', 'goldfish', 'hidden', 'hidden']), boost: u.chars, pool: near, count: 5 } : { type: 'listen', boost: u.chars, pool: near, count: 5 });
   } else {
-    const words = playableWords(known, { max: 4 }).filter((w) => u.chars.some((h) => w.w.includes(h)));
+    const words = playableWords(known, { max: 4 }).filter((w) => u.chars.some((h) => units(w.w).includes(h)));
     steps.push({ type: pick(['picwrite', 'dictation']), only: u.chars, pool: known, count: 3 });
     if (words.length) steps.push({ type: pick(words.length >= 3 ? ['sushi', 'readmatch', 'river'] : ['sushi']), only: u.chars, pool: known, count: 3 });
     // Mix: the pair together with earlier hiragana (about a third of the questions).
-    const mix = [...u.chars, ...reviewChars(p, others, 3)];
-    steps.push({ type: pick(known.length >= 4 ? ['spot', 'detective', 'karuta', 'goldfish'] : ['detective', 'listen']), only: mix, pool: known, count: mix.length + 1 });
+    const mix = [...u.chars, ...reviewChars(p, warm, 3)];
+    steps.push({ type: pick(sounds.length >= 4 ? ['spot', 'detective', 'karuta', 'goldfish'] : ['detective', 'listen']), only: mix, pool: sounds, count: Math.min(10, mix.length + 1) });
     if (words.length >= 3) steps.push({ type: pick(['readmatch', 'river']), only: u.chars, pool: known, count: 3 });
     else steps.push({ type: 'dictation', only: u.chars, pool: known, count: 2 });
   }
@@ -227,7 +254,7 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
 // Everything is gold: mixed review, weakest hiragana first.
 function planReview(p) {
   const known = introduced(p);
-  const weak = reviewChars(p, known, 6);
+  const weak = reviewChars(p, known.filter(hasSound), 6);
   const steps = [
     { type: pick(['listen', 'detective']), only: weak.slice(0, 4), count: 4 },
     { type: pick(['picwrite', 'dictation']), only: weak.slice(0, 3), count: 3 },

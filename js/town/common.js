@@ -3,12 +3,16 @@
 import { el, mochi, said, petals, kobanPill } from '../ui.js';
 import * as A from '../audio.js';
 import * as S from '../store.js';
-import { KANA } from '../data.js';
+import { introduced, units, BASIC as BASIC46 } from '../learn.js';
 import { Session, ExitError } from '../session.js';
 import { addCoins } from '../wardrobe.js';
 
-export const BASIC = new Set(KANA.map((k) => k.h));
-export const readableText = (t) => [...t.replace(/[\s。！？、]/g, '')].every((c) => BASIC.has(c));
+// The kana this child can read (the 46, which open the town, plus any learned on the extra
+// marks path): so みぎ, がっこう, おじいさん become readable as the marks are learned.
+export const KNOWN = new Set();
+export function setKnown(p) { KNOWN.clear(); BASIC46.forEach((h) => KNOWN.add(h)); introduced(p).forEach((h) => KNOWN.add(h)); }
+export const readableText = (t) => units(t.replace(/[\s。！？、]/g, '')).every((c) => KNOWN.has(c));
+export const BASIC = KNOWN;   // (older name)
 export const voice = (id) => `audio/voice/${id}.mp3`;
 export const quiet = (id, o = {}) => A.play(voice(id), { interrupt: true, ...o });   // one line, no English echo
 export const topic = (p, key) => { p.town = p.town || {}; return (p.town[key] = p.town[key] || { done: [] }); };

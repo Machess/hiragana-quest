@@ -3,9 +3,10 @@
 // Not passed = no fuss: a little more practice, and the check comes back next adventure.
 import { el, mochi, wait, said, petals, trophySVG } from '../ui.js';
 import * as A from '../audio.js';
-import { UNITS, LEVELS, rowUnits, introduced, reviewChars, levelReady, levelUp, unitLevel } from '../learn.js';
+import { UNITS, LEVELS, rowUnits, introduced, reviewChars, levelReady, levelUp, unitLevel, hasSound } from '../learn.js';
 import { listen, trace, dictation } from './core.js';
 import { detective } from './more.js';
+import { tsu } from './tsu.js';
 import { guard, calm } from '../session.js';
 import { addCoins, EARN } from '../wardrobe.js';
 
@@ -29,11 +30,12 @@ export async function levelCheck(s, { unitId, level }) {
   const finale = level === 3 && u.last;
   const known = introduced(p);
   const rowChars = rowUnits(u.row).flatMap((x) => x.chars).filter((h) => known.includes(h));
-  const earlier = known.filter((h) => !rowChars.includes(h));
+  const earlier = known.filter((h) => !rowChars.includes(h) && hasSound(h));
   const near = rowChars.length >= 2 ? rowChars : known;            // distractors: the row so far
-  const review = reviewChars(p, known.filter((h) => !u.chars.includes(h)), 2);
+  const review = reviewChars(p, known.filter((h) => !u.chars.includes(h) && hasSound(h)), 2);
 
   // What the check asks, by level. Every part uses the level's own kind of question.
+  const sounds = known.filter(hasSound);
   const parts = level === 1
     ? [[listen, { pool: u.chars.length > 1 ? u.chars : near, only: u.chars, count: 3 }],
        [trace, { pool: u.chars, only: u.chars, count: u.chars.length }]]
@@ -41,15 +43,20 @@ export async function levelCheck(s, { unitId, level }) {
       ? [[detective, { pool: near, only: u.chars, count: 3 }],
          [listen, { pool: near, only: u.chars, count: 3 }]]
       : finale
-        ? [[listen, { pool: known, only: rowChars, count: Math.min(5, rowChars.length) }],
+        ? [[listen, { pool: known.filter(hasSound), only: rowChars, count: Math.min(5, rowChars.length) }],
            [dictation, { pool: rowChars, only: reviewChars(p, rowChars, 2), count: 2 }],
-           ...(earlier.length ? [[detective, { pool: known, only: reviewChars(p, earlier, 2), count: 2 }]] : [])]
+           ...(earlier.length ? [[detective, { pool: known.filter(hasSound), only: reviewChars(p, earlier, 2), count: 2 }]] : [])]
         : [[dictation, { pool: u.chars, only: u.chars, count: 2 }],
-           [detective, { pool: known.length >= 3 ? known : near, only: [...u.chars, ...review], count: u.chars.length + review.length }]];
+           [detective, { pool: sounds.length >= 3 ? sounds : near, only: [...u.chars, ...review], count: Math.min(8, u.chars.length + review.length) }]];
+  // The little っ: its own listening game, then writing it.
+  if (u.chars.length === 1 && u.chars[0] === 'っ') {
+    parts.length = 0;
+    parts.push([tsu, { count: 4 }], level === 1 ? [trace, { pool: ['っ'], only: ['っ'], count: 1 }] : [dictation, { pool: known, only: ['っ'], count: 1 }]);
+  }
   const allowed = finale ? 2 : 1;
 
   // Start card
-  const big = el('div', { class: 'check-kana kana' }, ...u.chars.map((h) => el('span', {}, h)));
+  const big = el('div', { class: 'check-kana kana' + (u.chars.length > 2 || u.chars.some((h) => h.length > 1) ? ' many' : '') }, ...u.chars.map((h) => el('span', {}, h)));
   const title = finale ? `Row challenge: the whole ${rowUnits(u.row)[0].chars[0]} row!` : `Level ${level} check · ${LEVELS[level].name}`;
   const startMochi = mochi('happy', 'md');
   const start = card(s, 'start', el('h2', {}, '⭐ ', title), big,

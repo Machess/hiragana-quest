@@ -91,7 +91,10 @@ function compare(user, tmpl, tol) {
   const endTol = tol.end + (tmpl.len < 12 ? 6 : 0);
   // Overall direction must agree (catches reversed short ticks, which are otherwise too small to tell).
   const dot = (u[N - 1].x - u[0].x) * (t[N - 1].x - t[0].x) + (u[N - 1].y - u[0].y) * (t[N - 1].y - t[0].y);
-  const sameWay = tmpl.len < 6 || dot > 0;
+  // A loop (the ゜ circle) ends where it starts, so start→end says nothing about direction there;
+  // the point-by-point comparison above already tells a backwards loop apart.
+  const closed = dist(t[0], t[N - 1]) < tmpl.len * 0.3;
+  const sameWay = tmpl.len < 6 || closed || dot > 0;
   const ok = sameWay && mean < tol.mean && start < endTol && end < endTol && ratio > 0.4 && ratio < 2.2;
   const reversed = !ok && rev < tol.mean && ratio > 0.4 && ratio < 2.2;
   return { ok, reversed, mean, quality: Math.max(0, 1 - mean / tol.mean) };

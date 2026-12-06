@@ -1,7 +1,7 @@
 // Core games: Meet, the writing pad (Trace / Copy / Write), Listen & Pick, Picture Write, Dictation.
 import { said, el, mochi, wait, speakerIcon, icon, onTap } from '../ui.js';
 import * as A from '../audio.js';
-import { kana, record, introduce, pickTargets, distractors, shuffle, writingMode, stepOf, S } from '../learn.js';
+import { kana, record, introduce, pickTargets, distractors, shuffle, writingMode, stepOf, S, units, plainOf } from '../learn.js';
 import { createTracePad, animatedKanaSVG, kanaSVG } from '../trace.js';
 import { settings } from '../store.js';
 import { guard, calm } from '../session.js';
@@ -34,12 +34,16 @@ export async function meet(s, h) {
   const m = mochi('happy', 'md');
   const big = el('div', { class: 'meet-card', html: animatedKanaSVG(h, { perStroke: 0.9 }) });
   onTap(big, () => { big.innerHTML = animatedKanaSVG(h, { perStroke: 0.9 }); A.tapKana(h); });
-  const word = el('div', { class: 'meet-word' },
+  // Rare combined sounds have no picture word: then the card shows how the sound is built.
+  const word = k.word ? el('div', { class: 'meet-word' },
     el('span', { class: 'emoji' }, k.emoji),
-    el('span', { class: 'jp' }, ...[...k.word].map((c, i) => el('span', { class: i === k.idx ? 'hl' : '' }, c))),
+    el('span', { class: 'jp' }, ...units(k.word).map((c, i) => el('span', { class: i === k.idx ? 'hl' : '' }, c))),
     settings().romaji ? el('span', { class: 'romaji' }, k.meaning) : null,
-  );
-  onTap(word, () => A.tapWord(h));
+  ) : el('div', { class: 'meet-word' });
+  if (k.word) onTap(word, () => A.tapWord(h));
+  // Extra marks: show where it comes from (か → が, き + ゃ → きゃ, つ → っ).
+  const from = plainOf(h) ? [plainOf(h), ' → ', h] : h.length > 1 ? [h[0], ' + ', h[1], ' → ', h] : h === 'っ' ? ['つ', ' → ', 'っ'] : null;
+  if (from) word.prepend(el('div', { class: 'meet-from kana' }, ...from.map((x) => el('span', {}, x))));
   const go = el('button', { class: 'btn big' }, 'Let’s write it!');
   s.view('meet',
     el('div', { class: 'meet-left' }, m, bubble(said('atarashii'))),
@@ -51,7 +55,7 @@ export async function meet(s, h) {
   // Calm introduction: "a new hiragana!" … あ … (pause) … あり
   A.say('atarashii');
   A.sayKana(h, { gap: 800 });
-  A.sayWord(h, { gap: 1100 });
+  if (k.word) A.sayWord(h, { gap: 1100 });
   A.afterSpeech(go);
   await new Promise((res) => go.addEventListener('click', res, { once: true }));
   await calm(s, 500);
@@ -93,7 +97,7 @@ export async function writeOne(s, h, { level, mode, title, cue = 'kana' }) {
     const pic = el('div', { class: 'pw-pic' }, el('span', { class: 'emoji huge' }, k.emoji));
     onTap(pic, () => A.tapWord(h));
     side = el('div', { class: 'side' }, pic,
-      el('div', { class: 'pw-word' }, ...[...k.word].map((c, i) => (i === k.idx ? blank : el('span', {}, c)))), msg);
+      el('div', { class: 'pw-word' }, ...units(k.word).map((c, i) => (i === k.idx ? blank : el('span', {}, c)))), msg);
   } else if (cue === 'dictation') {
     const ear = el('button', { class: 'dict-ear' }, el('span', { class: 'emoji' }, '👂'), el('span', {}, 'Listen'));
     onTap(ear, () => A.tapKana(h));
@@ -202,7 +206,8 @@ const memoryLevel = (p, h) => (stepOf(p, h) >= S.write ? 3 : stepOf(p, h) > S.co
 // --------------- Picture Write (picture + word → write the missing character) ---------------
 export async function picwrite(s, { pool, boost = [], only = null, count = 3 }) {
   const p = s.p;
-  const cand = writable(p, pool, only);
+  const cand = writable(p, pool, only).filter((h) => kana(h).word);   // needs a picture word
+  if (!cand.length) return dictation(s, { pool, boost, only, count });
   const targets = [...new Set(pickTargets(p, cand, Math.min(count, cand.length) + 2, boost, cand))].slice(0, count);
   for (const h of targets) {
     await calm(s, 700);

@@ -5,19 +5,19 @@
 import { el, mochi, wait, said, petals, kobanPill } from '../ui.js';
 import * as A from '../audio.js';
 import * as S from '../store.js';
-import { currentUnit, record, shuffle } from '../learn.js';
+import { basicDone, record, shuffle, units } from '../learn.js';
 import { balance } from '../wardrobe.js';
 import { memberSVG, townSVG } from './art.js';
-import { BASIC, quiet, topic, bubbleLine, replayBtn, shake, lessonList } from './common.js';
+import { KNOWN, quiet, topic, bubbleLine, replayBtn, shake, lessonList, readableText, setKnown } from './common.js';
 import { showStreets } from './directions.js';
 
 const ROLES = ['ojiisan', 'obaasan', 'otousan', 'okaasan', 'oniisan', 'oneesan', 'watashi', 'otouto', 'imouto'];
 const word = (role) => A.line(`f_${role}`);
-const readable = (role) => [...word(role).ja].every((c) => BASIC.has(c));
+const readable = (role) => readableText(word(role).ja);
 const sayWord = (role, o) => A.say(`f_${role}`, o);
 
 // ---------------- Opening rules ----------------
-export const townOpen = (p) => S.settings().openAll || !currentUnit(p);
+export const townOpen = (p) => S.settings().openAll || basicDone(p);
 const isToday = (t) => new Date(t).toDateString() === new Date().toDateString();
 export const adventureDoneToday = (p) => (p.stamps || []).some((s) => isToday(s.date));
 export const townReadyNow = (p) => townOpen(p) && (S.settings().townFirst === false || S.settings().openAll || adventureDoneToday(p));
@@ -27,6 +27,7 @@ const fam = (p) => topic(p, 'family');
 // ctx: { profile, screen, backBtn, showHome }
 export function showTown(ctx) {
   const p = ctx.profile;
+  setKnown(p);
   ctx.showTown = () => showTown(ctx);
   const m = mochi('happy', 'md');
   const spot = (cls, label, sub, open, fn) => {
@@ -85,7 +86,7 @@ function tapNode(t, keys) {
 }
 const FAMILY_DEF = { key: 'family', back: (ctx) => showFamily(ctx), allDone: 'All family lessons done! Mochi’s house is yours.' };
 const happy = async (node) => { node.mood('happy'); node.el.classList.add('hop'); await wait(900); node.el.classList.remove('hop'); node.mood('idle'); };
-const readCredit = (p, role) => [...word(role).ja].forEach((h) => BASIC.has(h) && record(p, h, 'use', true, 0.05));
+const readCredit = (p, role) => units(word(role).ja).forEach((h) => KNOWN.has(h) && record(p, h, 'use', true, 0.05));
 
 // ---------------- The lessons ----------------
 const LESSONS = [

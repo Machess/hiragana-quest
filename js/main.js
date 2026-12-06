@@ -1,4 +1,4 @@
-import { el, mochi, wait, icon, holdButton, trophySVG, lanternSVG, petals, onTap, keepAwake, speakerIcon, setLook, kobanPill, kobanSVG, overlay, said, toast } from './ui.js';
+import { el, mochi, wait, icon, holdButton, trophySVG, lanternSVG, petals, onTap, keepAwake, speakerIcon, setLook, kobanPill, kobanSVG, overlay, said, toast, watchYoon } from './ui.js';
 import * as W from './wardrobe.js';
 import * as A from './audio.js';
 import * as S from './store.js';
@@ -6,11 +6,12 @@ import { KANA } from './data.js';
 import * as L from './learn.js';
 import {
   ROW_CHARS, introduced, mastery, rowUnlocked, rowComplete, kana, updateTrophies, playableWords,
-  STEPS, MASTERED, stepOf, isIntroduced, charState, lookalikePairs, writingMode, introduce,
+  STEPS, MASTERED, stepOf, isIntroduced, charState, lookalikePairs, writingMode, introduce, units, BASIC_ROWS, hasSound,
 } from './learn.js';
 import { Session, ExitError, planAdventure, planLevel, finishSession } from './session.js';
 import { levelCheck } from './games/check.js';
 import { hidden } from './games/hidden.js';
+import { tsu } from './games/tsu.js';
 import { SCENES } from './games/scenes.js';
 import { showTown, townOpen, townReadyNow } from './town/town.js';
 import { meet, trace, listen, picwrite, dictation, writeOne } from './games/core.js';
@@ -113,7 +114,10 @@ function showNewProfile() {
 
 // ================= Home =================
 function rowStrip(p) {
-  return el('div', { class: 'row-strip' }, ...ROW_CHARS.map((r, i) => {
+  // The 46 first; once they are all gold, the extra marks rows.
+  const later = L.basicDone(p);
+  return el('div', { class: 'row-strip' + (later ? ' marks' : '') }, ...ROW_CHARS.map((r, i) => {
+    if ((i >= BASIC_ROWS) !== later) return null;
     const unlocked = rowUnlocked(p, i);
     const done = rowComplete(p, i);
     const prog = r.chars.reduce((a, h) => a + mastery(p, h), 0) / r.chars.length;
@@ -271,6 +275,11 @@ function offerNextLevel(s, level) {
 const COUNTS = { trace: 3, listen: 6, goldfish: 6, detective: 5, spot: 4, picwrite: 3, dictation: 3, sushi: 3, readmatch: 4, river: 2 };
 async function runStep(s, step, pool) {
   const o = { pool: step.pool || pool, boost: step.boost || [], only: step.only || null, count: step.count || COUNTS[step.type] };
+  if (SOUND_GAMES.has(step.type)) {                // never ask to hear the little っ
+    o.pool = o.pool.filter(hasSound);
+    if (o.only) o.only = o.only.filter(hasSound);
+    if (o.only && !o.only.length) o.only = null;
+  }
   switch (step.type) {
     case 'check': return levelCheck(s, step);
     case 'meet': return meet(s, step.h);
@@ -281,6 +290,7 @@ async function runStep(s, step, pool) {
     case 'dictation': return dictation(s, o);
     case 'memory': return memory(s, o);
     case 'hidden': return hidden(s, o);
+    case 'tsu': return tsu(s, o);
     case 'karuta': return karuta(s, { ...o, players: step.players || [{ profile: s.p, name: s.p.name, avatar: s.p.avatar }] });
     case 'detective': return detective(s, o);
     case 'spot': return spot(s, o);
@@ -317,12 +327,14 @@ async function trophyCeremony({ earned, rows }) {
       shelf,
       el('div', { class: 'center' }, mochi('happy', 'md')));
     A.say('trophy', { lead: 300 });
-    for (const r of rows) {
+    // At most a handful at once (a restored or converted save can earn many): the rest are
+    // waiting in the Trophy room.
+    for (const r of rows.slice(0, 6)) {
       shelf.append(el('div', { class: 'cer-item row', html: lanternSVG(r.label, true) }));
       A.chime(2); petals(16);
       await wait(1100);
     }
-    for (const t of earned.slice(0, 12)) {
+    for (const t of earned.slice(0, rows.length > 6 ? 0 : 12 - Math.min(6, rows.length) * 2)) {
       shelf.append(el('div', { class: 'cer-item', html: trophySVG(t.h, t.level) },
         el('div', { class: 'cer-label' }, ['', 'Bronze', 'Silver', 'Gold'][t.level])));
       A.chime(t.level >= 2 ? 1 : 0);
@@ -381,15 +393,29 @@ function chartPos(h) {
 }
 const canPractise = (p, h) => isIntroduced(p, h) || S.settings().openAll;
 
-function chartGrid(p, { cell = 'lg', selected = null, onCell, onColumn } = {}) {
-  const grid = el('div', { class: `chart chart-${cell}` });
+// The chart has three pages once the extra marks path is open: the 46, ゛ ゜ and っ,
+// and the combined sounds (きゃ …).
+const CHART_SETS = [['basic', 'あいう'], ['marks', 'が ぱ っ'], ['yoon', 'きゃ']];
+const marksOpen = (p) => S.settings().openAll || L.basicDone(p) || introduced(p).some((h) => !L.BASIC.has(h));
+function chartTabs(p, cur, onPick) {
+  if (!marksOpen(p)) return null;
+  return el('div', { class: 'chart-tabs' }, ...CHART_SETS.map(([id, label]) => {
+    const b = el('button', { class: 'chart-tab kana' + (id === cur ? ' on' : '') }, label);
+    b.onclick = () => onPick(id);
+    return b;
+  }));
+}
+function chartGrid(p, { cell = 'lg', selected = null, onCell, onColumn, set = 'basic' } = {}) {
+  const grid = el('div', { class: `chart chart-${cell} chart-${set}` });
   ROW_CHARS.forEach((r, ci) => {
+    if ((r.group === 'basic' ? 'basic' : r.group === 'yoon' ? 'yoon' : 'marks') !== set) return;
     const col = el('div', { class: 'chart-col' });
     const head = el('button', { class: 'chart-head kana' + (rowUnlocked(p, ci) ? '' : ' locked') }, r.label);
     if (onColumn) head.onclick = () => onColumn(r, ci);
     col.append(head);
-    const slots = Array(5).fill(null);
-    r.chars.forEach((h) => { slots[chartPos(h)] = h; });
+    // Combined sounds only come with a, u, o: three cells instead of five.
+    const slots = Array(set === 'yoon' ? 3 : 5).fill(null);
+    r.chars.forEach((h) => { slots[set === 'yoon' ? chartPos(h) / 2 : chartPos(h)] = h; });
     slots.forEach((h) => {
       if (!h) { col.append(el('div', { class: 'chart-cell empty' })); return; }
       const met = isIntroduced(p, h);
@@ -406,14 +432,17 @@ function chartGrid(p, { cell = 'lg', selected = null, onCell, onColumn } = {}) {
   return grid;
 }
 
+let chartSet = 'basic';
 function showChart() {
   const p = profile;
   const met = introduced(p).length;
   const mastered = introduced(p).filter((h) => stepOf(p, h) >= MASTERED).length;
+  if (!marksOpen(p)) chartSet = 'basic';
   screen('chart',
     el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'My Hiragana'),
+      chartTabs(p, chartSet, (id) => { chartSet = id; showChart(); }),
       el('div', { class: 'chart-count' }, `${met} met · ${mastered} ⭐`)),
-    chartGrid(p, { onCell: (h) => showCharCard(h, showChart) }),
+    chartGrid(p, { set: chartSet, onCell: (h) => showCharCard(h, showChart) }),
     el('p', { class: 'hint-text center' }, 'Tap a hiragana to see its path and practise it.'));
 }
 
@@ -427,8 +456,8 @@ function showCharCard(h, back) {
   const sp = el('button', { class: 'speaker lg', html: speakerIcon(), 'aria-label': 'Play sound' });
   onTap(sp, () => A.tapKana(h));
   const word = el('button', { class: 'cc-word' }, el('span', { class: 'emoji' }, k.emoji),
-    el('span', { class: 'jp' }, ...[...k.word].map((c, i) => el('span', { class: i === k.idx ? 'hl' : '' }, c))));
-  onTap(word, () => A.tapWord(h));
+    el('span', { class: 'jp' }, ...units(k.word || '').map((c, i) => el('span', { class: i === k.idx ? 'hl' : '' }, c))));
+  if (k.word) onTap(word, () => A.tapWord(h)); else word.style.visibility = 'hidden';
   const lvl = p.trophies[h] || 0;
   const actions = el('div', { class: 'cc-actions' });
   if (canPractise(p, h)) {
@@ -469,13 +498,18 @@ const DOJO_GAMES = [
   { id: 'river', name: 'Stepping Stones', emoji: '🪨', words: 1 },
   { id: 'memory', name: 'Memory', emoji: '🃏', pool: 2 },
   { id: 'hidden', name: 'Hidden Hiragana', emoji: '🏮', pool: 2 },
+  { id: 'tsu', name: 'Little っ', emoji: '🤫' },
   { id: 'karuta', name: 'Karuta', emoji: '🎴', pool: 4 },
 ];
 function dojoPool(p, sel) { return [...new Set([...introduced(p), ...sel])]; }
+// Hear-and-pick games skip the little っ (it has no sound of its own); it has its own game.
+const SOUND_GAMES = new Set(['listen', 'goldfish', 'detective', 'karuta', 'memory']);
 function wordsFor(pool, sel) {
-  return playableWords(pool, { max: 4 }).filter((w) => [...w.w].some((c) => sel.includes(c)));
+  return playableWords(pool, { max: 4 }).filter((w) => units(w.w).some((c) => sel.includes(c)));
 }
 function gameOK(g, p, sel) {
+  if (g.id === 'tsu') return sel.includes('っ');
+  if (SOUND_GAMES.has(g.id)) sel = sel.filter(hasSound);
   if (!sel.length) return false;
   const pool = dojoPool(p, sel);
   if (g.pool && pool.length < g.pool) return false;
@@ -504,7 +538,9 @@ function showDojo() {
       return b;
     }));
   };
-  grid = chartGrid(p, {
+  if (!marksOpen(p)) chartSet = 'basic';
+  const makeGrid = () => chartGrid(p, {
+    set: chartSet,
     cell: 'sm',
     selected: sel,
     onCell: (h) => {
@@ -521,6 +557,13 @@ function showDojo() {
       refresh();
     },
   });
+  grid = makeGrid();
+  const tabs = chartTabs(p, chartSet, (id) => {
+    chartSet = id;
+    const g = makeGrid(); grid.replaceWith(g); grid = g;
+    tabs.querySelectorAll('.chart-tab').forEach((b, i) => b.classList.toggle('on', CHART_SETS[i][0] === id));
+    refresh();
+  });
   const chip = (label, fn) => { const b = el('button', { class: 'chip' }, label); b.onclick = () => { fn(); refresh(); }; return b; };
   const chips = el('div', { class: 'dojo-chips' },
     chip('😵 My tricky ones', () => { sel = new Set([...known].sort((a, b) => mastery(p, a) - mastery(p, b)).slice(0, 5)); }),
@@ -528,7 +571,7 @@ function showDojo() {
     chip('🧹 Clear', () => { sel = new Set(); }),
     el('p', { class: 'small' }, 'Tip: tap a column letter (あ, か…) to pick a whole row.'));
   screen('dojo',
-    el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Dojo 道場'), info),
+    el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Dojo 道場'), tabs, info),
     el('div', { class: 'dojo-top' }, grid, chips),
     tiles);
   refresh();
@@ -547,7 +590,8 @@ async function runDojo(type, chosen, back) {
   const seen = dojoLast.key === key ? dojoLast.shown : new Set();
   const shuffled = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   // Not-yet-shown first, each group shuffled: across "Again!" rounds every chosen one comes up.
-  const sel = [...shuffled(chosen.filter((h) => !seen.has(h))), ...shuffled(chosen.filter((h) => seen.has(h)))];
+  const usable = SOUND_GAMES.has(type) ? chosen.filter(hasSound) : chosen;
+  const sel = [...shuffled(usable.filter((h) => !seen.has(h))), ...shuffled(usable.filter((h) => seen.has(h)))];
   const pool = dojoPool(p, sel);
   A.preloadChars(pool);
   const steps = [];
@@ -588,8 +632,10 @@ function mixFor(p, pool, sel) {
   const slice = (n) => { const r = [...sel.slice(at), ...sel.slice(0, at)]; at = (at + n) % Math.max(1, sel.length); return r; };
   const many = Math.min(8, Math.max(4, Math.ceil(sel.length / 2)));
   if (lo <= L.S.copy) out.push({ type: 'trace', only: slice(3), count: Math.min(3, sel.length + 1) });
-  if (pool.length >= 2) out.push({ type: pick(['listen', 'goldfish']), only: slice(many), count: many });
-  if (pool.length >= 2) out.push({ type: pick(['detective', 'spot']), only: slice(many), count: many });
+  const heard = sel.filter(hasSound);
+  if (pool.length >= 2 && heard.length) out.push({ type: pick(['listen', 'goldfish']), only: slice(many).filter(hasSound), count: many });
+  if (pool.length >= 2 && heard.length) out.push({ type: pick(['detective', 'spot']), only: slice(many).filter(hasSound), count: many });
+  if (sel.includes('っ')) out.unshift({ type: 'tsu', count: 4 });
   if (lo > L.S.copy) out.push({ type: pick(['picwrite', 'dictation']), only: slice(2), count: 2 });
   if (wordsFor(pool, sel).length) out.push({ type: pick(['readmatch', 'sushi']), only: sel, count: 3 });
   if (!out.length) out.push({ type: 'trace', only: sel, count: 2 });
@@ -903,6 +949,7 @@ function showParent() {
     versionSection(),
     el('section', { class: 'card-sec small' }, el('h3', {}, 'How it works'),
       el('p', {}, 'Hiragana are learned two at a time (あい, うえ, お…), one row at a time. Each pair climbs three levels: 1 · Meet & Write (tracing, then copying with a model, and hearing it among two), 2 · Hear & Read (recognising it by sound and by sight among the pairs learned so far in the row), 3 · Use & Mix (writing from memory, words, and earlier rows mixed in, so the か row keeps the あ row fresh). A level ends with a short check; one slip is fine, otherwise the check comes back next adventure. The next pair starts when this one reaches Level 3, and the next row when the whole row is gold, ending with a row challenge.'),
+      el('p', {}, 'After the 46: the extra marks path. ゛ and ゜ turn known hiragana into new sounds (か → が, は → ば → ぱ), the little っ is a tiny stop (ねこ / ねっこ), and combined sounds join a hiragana with a small ゃ ゅ ょ (き + ゃ → きゃ). Marks rows are learned a whole row at a time (the shapes are already known), combined sounds two rows at a time, always next to the plain hiragana so the difference sticks. Mochi’s Town opens after the 46; town words with marks become readable as the marks are learned.'),
       el('p', {}, 'Behind the levels every hiragana still walks its own path (👀 Meet → ✍️ Trace → 🖍️ Copy → 👂 Hear it → 🔍 Read it → ✏️ Write it → 🍣 Use it → ⭐ Master); ⭐ needs correct answers on 3 separate days, because spaced practice is what makes it stick. Each adventure (8–10 min) starts with a short warm-up from earlier pairs. A child who gets nearly everything right can try the next level in the same adventure. The Dojo lets children practise any hiragana they choose.')),
     el('section', { class: 'card-sec small' }, el('h3', {}, 'Credits'),
       el('p', {}, 'Voices: VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ. Stroke data: KanjiVG © Ulrich Apel (CC BY-SA 3.0). Fonts: Klee One (Fontworks), M PLUS Rounded 1c (OFL).')),
@@ -1004,6 +1051,7 @@ function versionSection() {
 
 // ================= Boot =================
 async function boot() {
+  watchYoon(document.getElementById('stage') || app);
   await U.initUpdates();
   await U.startupCheck(); // a new version restarts the page here
   const last = S.getState().lastProfileId && S.getProfile(S.getState().lastProfileId);

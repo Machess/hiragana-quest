@@ -2,7 +2,7 @@
 // Layout is for the 1280x800 stage; animations use transform/opacity only.
 import { said, el, mochi, wait, speakerIcon, onTap } from '../ui.js';
 import * as A from '../audio.js';
-import { record, pickTargets, distractors, shuffle, lookalikePairs, mastery, playableWords } from '../learn.js';
+import { record, pickTargets, distractors, shuffle, lookalikePairs, mastery, playableWords, units } from '../learn.js';
 import { guard, calm } from '../session.js';
 import { WORDS } from '../vocab.js';
 
@@ -18,8 +18,8 @@ function restart(node, cls) { node.classList.remove(cls); void node.offsetWidth;
 // Prefer words that use weak or brand-new characters.
 function pickWords(p, pool, n, boost = [], opts, only = null) {
   let words = playableWords(pool, opts);
-  if (only && only.length) { const f = words.filter((w) => [...w.w].some((c) => only.includes(c))); if (f.length) words = f; }
-  const score = (w) => [...w.w].reduce((a, c) => a + (1.1 - mastery(p, c)) + (boost.includes(c) ? 1.5 : 0), 0) / w.w.length + Math.random() * 0.6;
+  if (only && only.length) { const f = words.filter((w) => units(w.w).some((c) => only.includes(c))); if (f.length) words = f; }
+  const score = (w) => units(w.w).reduce((a, c) => a + (1.1 - mastery(p, c)) + (boost.includes(c) ? 1.5 : 0), 0) / units(w.w).length + Math.random() * 0.6;
   return words.map((w) => [score(w), w]).sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1]);
 }
 
@@ -66,7 +66,7 @@ export async function detective(s, { pool, boost = [], only = null, count = 5 })
           el('div', { class: 'det-mochi' }, m, bubble(said('dorenooto', 'Which sound does it make? Listen, then pick!')))),
         el('div', { class: `det-options n${options.length}` }, ...cards));
       v.dataset.target = h;
-      v.dataset.options = options.join('');
+      v.dataset.options = options.join(',');
       if (first) { first = false; A.say('dorenooto'); }
     });
   }
@@ -183,7 +183,7 @@ export async function sushi(s, { pool, boost = [], only = null, count = 3 }) {
     await calm(s, 700);
     cur = w;
     v.dataset.target = w.w;
-    const chars = [...w.w];
+    const chars = units(w.w);
     customer.textContent = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
     restart(customer, 'arrive');
     orderPic.textContent = w.emoji;
@@ -264,7 +264,7 @@ export async function river(s, { pool, boost = [], only = null, count = 3 }) {
 
   for (const w of words) {
     await calm(s, 700);
-    const chars = [...w.w];
+    const chars = units(w.w);
     stonesLayer.replaceChildren();
     goal.replaceChildren();
     goal.classList.remove('show');
@@ -353,7 +353,7 @@ export async function readmatch(s, { pool, boost = [], only = null, count = 4 })
           if (o === w) {
             b.classList.add('yes');
             const first = misses === 0;
-            [...w.w].forEach((c) => { record(p, c, 'use', first, 0.12); record(p, c, 'read', first, 0.06); });
+            units(w.w).forEach((c) => { record(p, c, 'use', first, 0.12); record(p, c, 'read', first, 0.06); });
             if (first) s.correct(); else A.chime(0);
             m.setMood('happy'); m.hop();
             await A.sayVocab(w.id, { lead: 450 });

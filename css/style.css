@@ -576,7 +576,7 @@ details.pp .avatar { font-size: 32px; font-family: var(--emoji); }
 .dojo-chips { display: flex; flex-direction: column; gap: 12px; padding-top: 44px; }
 .chip { min-height: 60px; padding: 10px 22px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: 21px; text-align: left; }
 .chip:active { transform: translateY(2px); }
-.dojo-games { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.dojo-games { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
 .dojo-tile { min-height: 104px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 18px; padding: 8px 4px; text-align: center; line-height: 1.15; }
 .dojo-tile .emoji { font-size: 40px; }
 .dojo-tile.off { opacity: .35; }
@@ -986,3 +986,29 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .restore-who small { color: var(--ink-soft); font-size: 16px; }
 .restore-note { font-size: 16px; color: var(--ink-soft); }
 .restore-note.replace { color: #b5532e; font-weight: 700; }
+
+/* =================== Extra marks path =================== */
+/* combined sounds (きゃ) are two characters: draw them closer and a little smaller */
+.yoon { white-space: nowrap; letter-spacing: -0.04em; }
+.chart-tabs { display: flex; gap: 8px; margin-left: 16px; }
+.chart-tab { min-width: 92px; height: 56px; padding: 0 14px; border-radius: 16px; border: none; background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-size: 22px; }
+.chart-tab.on { background: var(--ink); color: #fff; }
+.meet-from { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 34px; color: var(--ink-soft); margin-bottom: 6px; }
+.meet-from span:last-child { color: var(--red); }
+.check-kana.many { font-size: 84px; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 1000px; }
+/* little っ game */
+.view.tsu-game { flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.tsu-mid { display: flex; align-items: center; gap: 30px; min-height: 130px; }
+.speaker.xl { width: 110px; height: 110px; border-radius: 50%; border: none; background: var(--card); box-shadow: var(--shadow); font-size: 52px; }
+.tsu-pic { display: flex; flex-direction: column; align-items: center; min-width: 160px; }
+.tsu-pic .emoji { font-size: 80px; line-height: 1; }
+.tsu-mean { font-size: 22px; color: var(--ink-soft); font-weight: 700; }
+.tsu-cards { display: flex; gap: 40px; }
+.tsu-card { min-width: 260px; height: 140px; padding: 0 30px; border-radius: 26px; border: 4px solid transparent; background: var(--card); box-shadow: var(--shadow); font-size: 72px; color: var(--ink); }
+.tsu-card.right { border-color: #4f9d69; background: #dff2e3; }
+.tsu-card.wrong { opacity: .4; }
+.dojo-tile { font-size: 17px; }
+.hide-ch, .find-chip .kana, .tsu-card, .word-card, .stone-btn, .sushi-plate, .choice, .det-card, .spot-cell, .kcard, .mem-card { white-space: nowrap; }
+.find-chip .kana.yoon, .find-chip .kana { letter-spacing: -0.04em; }
+.tsu-top { display: flex; align-items: center; gap: 16px; }
+.tsu-cards:empty { min-height: 140px; }
