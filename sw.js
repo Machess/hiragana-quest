@@ -6,7 +6,7 @@
 //   hand out an old copy of a changed file.
 // - All or nothing: if any file fails, the update is dropped and the current version stays.
 // - A new version waits until the app says it's a calm moment (message 'apply').
-const VERSION = 'hq-1932785210';
+const VERSION = 'hq-4f1f76332a';
 const FILES = {
  "./": "1fbbe6265939",
  "audio/kana/a.mp3": "71bcedf81df8",
@@ -670,6 +670,11 @@ const FILES = {
  "img/paintings/castle.webp": "e6279238eeb6",
  "img/paintings/festival.webp": "e141e1747d56",
  "img/paintings/fuji.webp": "d44219f7f5a3",
+ "img/paintings/hokkaido.webp": "3c53ea01ea90",
+ "img/paintings/miyajima.webp": "1e1c0a83c80e",
+ "img/paintings/nagasaki.webp": "4cb42d119462",
+ "img/paintings/nara.webp": "f8ca2e5bcd32",
+ "img/paintings/okinawa.webp": "13e2f7aa2a67",
  "img/paintings/river.webp": "b1179c4b5774",
  "img/paintings/snow.webp": "d3d0e69bde65",
  "index.html": "1fbbe6265939",
@@ -680,7 +685,7 @@ const FILES = {
  "js/games/extra.js": "210201bef04e",
  "js/games/hidden.js": "d24b2f8553b1",
  "js/games/more.js": "1277d475b512",
- "js/games/scenes.js": "9ef614768755",
+ "js/games/scenes.js": "f2247d52a047",
  "js/games/tsu.js": "7b67ff54ff6f",
  "js/journey.js": "7183c3574559",
  "js/learn.js": "4e2dcab91e41",
@@ -699,7 +704,7 @@ const FILES = {
  "js/vocab.js": "97fa0c847a32",
  "js/wardrobe.js": "e21cae5d6e56",
  "manifest.webmanifest": "749296ead23e",
- "version.json": "b66768f5365f"
+ "version.json": "110378be7195"
 };
 const META = 'hq-meta.json';
 

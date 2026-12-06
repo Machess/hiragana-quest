@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image
 
 SRC = '/home/claude/hiragana-quest/js/games/scenes.js'
-IMG = {'fuji': 1, 'festival': 2, 'river': 3, 'snow': 4, 'castle': 5}
+IMG = {'fuji': 1, 'festival': 2, 'river': 3, 'snow': 4, 'castle': 5, 'nara': 'nara', 'miyajima': 'miyajima', 'nagasaki': 'nagasaki', 'okinawa': 'okinawa', 'hokkaido': 'hokkaido'}
+srcpng = lambda v: f"/home/claude/paint/scene{v}.png" if isinstance(v, int) else f"/home/claude/paint/{v}.png"
 TOP = 165            # keep clear of the top bar (1600×1000 picture coordinates)
 GAP = 96            # minimum distance between spots
 WANT = 52            # spots per painting (all 46 hiragana + decoys)
@@ -39,9 +40,9 @@ def ink_for(px, x, y, r=30):
     return '#%02x%02x%02x' % tuple(int(v * 255) for v in c)
 
 for sc in scenes:
-    px = np.asarray(Image.open(f"/home/claude/paint/scene{IMG[sc['id']]}.png").convert('RGB')).astype(np.float32)
+    px = np.asarray(Image.open(srcpng(IMG[sc['id']])).convert('RGB')).astype(np.float32)
     from PIL import ImageFilter
-    lum = np.asarray(Image.open(f"/home/claude/paint/scene{IMG[sc['id']]}.png").convert('L').filter(ImageFilter.GaussianBlur(4))).astype(np.float32)   # blur away the paper grain
+    lum = np.asarray(Image.open(srcpng(IMG[sc['id']])).convert('L').filter(ImageFilter.GaussianBlur(4))).astype(np.float32)   # blur away the paper grain
     hand = sc['spots']
     for sp in hand:                                   # recolour the hand-made blend spots too
         if sp['kind'] == 'blend':
