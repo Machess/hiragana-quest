@@ -6,7 +6,7 @@
 //   hand out an old copy of a changed file.
 // - All or nothing: if any file fails, the update is dropped and the current version stays.
 // - A new version waits until the app says it's a calm moment (message 'apply').
-const VERSION = 'hq-4f1f76332a';
+const VERSION = 'hq-8e64b0be9c';
 const FILES = {
  "./": "1fbbe6265939",
  "audio/kana/a.mp3": "71bcedf81df8",
@@ -690,7 +690,7 @@ const FILES = {
  "js/journey.js": "7183c3574559",
  "js/learn.js": "4e2dcab91e41",
  "js/lines.js": "0eb6f2afeb27",
- "js/main.js": "989ad1b3aaea",
+ "js/main.js": "1c54ae880925",
  "js/room.js": "172b8d5dac57",
  "js/session.js": "ee6fe0bc2c82",
  "js/store.js": "56263c9cc248",
@@ -700,11 +700,11 @@ const FILES = {
  "js/town/town.js": "676fc92b3acb",
  "js/trace.js": "be5065c7f3db",
  "js/ui.js": "3c70f216ef1c",
- "js/update.js": "67b85d5f1834",
+ "js/update.js": "aa8997786a6e",
  "js/vocab.js": "97fa0c847a32",
  "js/wardrobe.js": "e21cae5d6e56",
  "manifest.webmanifest": "749296ead23e",
- "version.json": "110378be7195"
+ "version.json": "812b578107ae"
 };
 const META = 'hq-meta.json';
 

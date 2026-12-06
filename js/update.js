@@ -14,7 +14,8 @@ let progressCb = null;
 let onSafeScreen = false;
 const RECHECK_MS = 30 * 60 * 1000;
 
-const hasSW = () => 'serviceWorker' in navigator && location.protocol !== 'file:';
+// The Android app carries its files inside the APK and updates the APK itself (no service worker).
+const hasSW = () => 'serviceWorker' in navigator && location.protocol !== 'file:' && !window.HQAndroid;
 
 export async function initUpdates() {
   if (!hasSW()) return;

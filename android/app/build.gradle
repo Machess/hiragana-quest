@@ -1,0 +1,50 @@
+// Hiragana Quest for Android: a full-screen WebView around the web app, which is copied into the
+// APK's assets by the GitHub workflow (.github/workflows/apk.yml). No libraries are used.
+plugins {
+    id 'com.android.application'
+}
+
+def env = { String k, String d -> System.getenv(k) ?: d }
+
+android {
+    namespace 'io.github.machess.hiraganaquest'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.machess.hiraganaquest'
+        minSdk 24
+        targetSdk 34
+        versionCode env('HQ_VERSION_CODE', '1').toInteger()
+        versionName env('HQ_VERSION_NAME', 'dev')
+        // Where the app looks for a newer APK each time it starts.
+        buildConfigField 'String', 'RELEASES_URL', '"https://api.github.com/repos/Machess/hiragana-quest/releases/latest"'
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        release {
+            storeFile file(env('HQ_KEYSTORE', 'missing.jks'))
+            storePassword env('HQ_KEYSTORE_PASSWORD', '')
+            keyAlias env('HQ_KEY_ALIAS', 'hq')
+            keyPassword env('HQ_KEYSTORE_PASSWORD', '')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        // Pictures and sounds are already compressed.
+        noCompress 'mp3', 'webp', 'png', 'woff2'
+    }
+}

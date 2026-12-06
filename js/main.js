@@ -1137,6 +1137,13 @@ function backupSection() {
   save.onclick = async () => {
     const data = JSON.stringify(S.backupData(), null, 1);
     const name = `hiragana-quest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    // In the Android app the file goes straight into Downloads/Hiragana Quest.
+    if (window.HQAndroid) {
+      const where = window.HQAndroid.saveFile(name, data);
+      status.textContent = where ? `Saved as ${name} in ${where}.` : 'The backup could not be saved.';
+      if (where) { last.textContent = 'Last backup: today.'; last.className = ''; }
+      return;
+    }
     const file = new File([data], name, { type: 'application/json' });
     // On a tablet the share sheet lets you save it to Drive, email it, etc.
     try {
@@ -1201,6 +1208,7 @@ function restoreChooser(r) {
 }
 
 function versionSection() {
+  if (window.HQAndroid) return apkVersionSection();
   const info = el('p', {}, 'Version: …');
   const status = el('span', { class: 'small' });
   const btn = el('button', { class: 'btn soft' }, 'Check for updates');
@@ -1214,6 +1222,20 @@ function versionSection() {
   });
   return el('section', { class: 'card-sec small' }, el('h3', {}, 'App version'), info,
     el('p', {}, 'The app checks for a new version every time it starts, and again when you come back to it. New versions install only on the players or home screen, never in the middle of a game.'),
+    el('div', { class: 'row-btns' }, btn, status));
+}
+
+// The Android app updates itself from the GitHub releases (see android/ and .github/workflows).
+function apkVersionSection() {
+  const status = el('span', { class: 'small' });
+  const btn = el('button', { class: 'btn soft' }, 'Check for updates');
+  window.hqApkStatus = (r) => {
+    status.textContent = { checking: 'Checking…', latest: 'You have the newest version.', offline: 'No internet right now.', failed: 'Couldn’t check right now. It will try again next time.', downloading: 'Downloading the new version…', ready: 'A new version is ready to install.' }[r] || '';
+  };
+  btn.onclick = () => { status.textContent = 'Checking…'; window.HQAndroid.checkUpdate(); };
+  const info = el('p', {}, `Android app ${window.HQAndroid.versionCode()} · version ${window.HQAndroid.version()}`);
+  return el('section', { class: 'card-sec small' }, el('h3', {}, 'App version'), info,
+    el('p', {}, 'The app checks GitHub for a new version every time it starts. A new version downloads in the background; then Android asks before installing it. Progress is kept.'),
     el('div', { class: 'row-btns' }, btn, status));
 }
 
