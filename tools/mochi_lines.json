@@ -456,5 +456,47 @@
   "en": "It’s the bullet train!",
   "kk": "イッツ ザ ブレット トレイン！",
   "new": true
+ },
+ {
+  "id": "ehon",
+  "ja": "えほん だよ！",
+  "en": "A picture book!",
+  "kk": "ア ピクチャー ブック！",
+  "new": true
+ },
+ {
+  "id": "yondemite",
+  "ja": "よんで みて！",
+  "en": "Try reading it!",
+  "kk": "トライ リーディング イット！",
+  "new": true
+ },
+ {
+  "id": "oshimai",
+  "ja": "おしまい！",
+  "en": "The end!",
+  "kk": "ジ エンド！",
+  "new": true
+ },
+ {
+  "id": "goodnight",
+  "ja": "おやすみなさい！",
+  "en": "Good night!",
+  "kk": "グッド ナイト！",
+  "new": true
+ },
+ {
+  "id": "nemui",
+  "ja": "ふわぁ… ねむい…",
+  "en": "Yawn… I’m getting sleepy…",
+  "kk": "ヤーン… アイム ゲッティング スリーピー…",
+  "new": true
+ },
+ {
+  "id": "mouichido",
+  "ja": "もう いちど よもう！",
+  "en": "Let’s read it again!",
+  "kk": "レッツ リード イット アゲイン！",
+  "new": true
  }
 ]

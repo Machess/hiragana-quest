@@ -7,7 +7,8 @@ import { kobanPill } from './ui.js';
 import * as A from './audio.js';
 import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
 import { save } from './store.js';
-import { arrivalDue, rowsLabel, unitsAt } from './journey.js';
+import { arrivalDue, rowsLabel, unitsAt, openBooks } from './journey.js';
+import { BOOKS } from './books.js';
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -212,6 +213,13 @@ export function planAdventure(p) {
   if (!u) { const r = planReview(p); return rv ? { ...r, steps: [...rv, ...r.steps] } : r; }
   const target = unitLevel(p, u) + 1;
   const plan = planLevel(p, u, target, { warmup: !rv });       // the review replaces the warm-up
+  // Now and then (Levels 2 and 3, no review that day) two pages from a book read before.
+  const books = openBooks(p).filter((id) => p.books && p.books[id]);
+  if (!rv && target >= 2 && books.length && Math.random() < 0.4) {
+    const id = pick(books);
+    const pages = shuffle(BOOKS[id].pages.map((_, i) => i)).slice(0, 2).sort();
+    plan.steps.push({ type: 'book', book: id, pages });
+  }
   return { ...plan, steps: rv ? [...rv, ...plan.steps] : plan.steps, unit: u, target };
 }
 
@@ -320,7 +328,9 @@ function planArrival(p, city) {
   if (heard.length >= 2) steps.push({ type: pick(['listen', 'detective', 'goldfish']), only: heard.slice(0, 6), pool: sounds, count: Math.min(6, Math.max(4, heard.length)) });
   steps.push({ type: 'hidden', only: prev.slice(0, 6), pool: known, count: Math.min(6, prev.length), scene: city.stop.scene || null });
   steps.push({ type: pick(['picwrite', 'dictation']), only: weak.slice(0, 3), pool: known, count: Math.min(3, weak.length) });
-  steps.push({ type: pick(['sushi', 'readmatch', 'karuta', 'spot']), boost: prev, pool: known, count: 4 });
+  // The city's picture book, read with what the child knows so far.
+  if (BOOKS[city.stop.id]) steps.push({ type: 'book', book: city.stop.id });
+  else steps.push({ type: pick(['sushi', 'readmatch', 'karuta', 'spot']), boost: prev, pool: known, count: 4 });
   return { fresh: [], pool: known, steps, arrival: city };
 }
 

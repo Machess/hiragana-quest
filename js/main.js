@@ -8,7 +8,7 @@ import {
   ROW_CHARS, introduced, mastery, rowUnlocked, rowComplete, kana, updateTrophies, playableWords,
   STEPS, MASTERED, stepOf, isIntroduced, charState, lookalikePairs, writingMode, introduce, units, BASIC_ROWS, hasSound, reviewed, reviewDue,
 } from './learn.js';
-import { Session, ExitError, planAdventure, planLevel, finishSession, dailyReview } from './session.js';
+import { Session, ExitError, planAdventure, planLevel, finishSession, dailyReview, logDay, dayKey } from './session.js';
 import { levelCheck } from './games/check.js';
 import { hidden } from './games/hidden.js';
 import { tsu } from './games/tsu.js';
@@ -21,6 +21,9 @@ import { animatedKanaSVG } from './trace.js';
 import * as U from './update.js';
 import * as J from './journey.js';
 import { showRoom } from './room.js';
+import * as B from './bedtime.js';
+import { BOOKS } from './books.js';
+import { readBook } from './reader.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🦊', '🐼', '🐸', '🐱', '🐰', '🐻', '🐧', '🐯', '🐨', '🦉', '🐙', '🦄'];
@@ -186,13 +189,17 @@ function cityLine(p, arrive) {
 
 function showHome(greet = false) {
   const p = profile;
+  if (B.reached(p)) { showSleep(); return; }        // the daily play limit: Mochi is asleep
   const m = mochi('idle', 'lg');
   const n = introduced(p).length;
   const greeting = n === 0 ? `Hi ${p.name}! Ready to learn your first hiragana?` : `Welcome back, ${p.name}!`;
   // In a costume, Mochi says hello in character (にんにん！, みごと！, へい、らっしゃい！).
   const k = W.lookOf(p).costume;
   const hello = (k && W.item(k).line) || 'konnichiwa';
-  const adv = el('button', { class: 'btn huge adventure' }, el('span', { html: icon('play') }), 'Adventure');
+  // "▶ Adventure" with where it happens underneath (in Kyoto).
+  const city = J.currentCity(p);
+  const adv = el('button', { class: 'btn huge adventure' + (city ? ' with-city' : '') }, el('span', { html: icon('play') }),
+    el('span', { class: 'adv-label' }, 'Adventure', city ? el('small', { class: 'adv-in' }, `in ${city.stop.en}`) : null));
   adv.onclick = () => runAdventure();
   const tile = (label, emoji, fn, disabled) => {
     const b = el('button', { class: 'home-tile', disabled }, el('span', { class: 'emoji' }, emoji), label);
@@ -210,8 +217,7 @@ function showHome(greet = false) {
           tile('My Hiragana', 'あ', showChart),
           tile('Journey', '🗾', () => showJourney()),
           tile('Mochi’s Room', '🏠', () => openRoom()),
-          tile('Trophies', '🏆', showTrophies),
-          tile('Stamps', '🔴', showStamps),
+          tile('Collections', '🏆', () => showCollections()),
           townTile(p)))),
     rowStrip(p),
   );
@@ -229,6 +235,12 @@ function showHome(greet = false) {
   app.querySelector('.home-tile:nth-child(2) .emoji').classList.add('kana-tile');
   if (greet) A.say(hello, { lead: 300 });
   if (!k) m.hop();
+  // With a daily limit: how much is left today, and a yawn when it's nearly time.
+  const lf = B.left(p);
+  if (lf) {
+    const txt = lf.kind === 'adv' ? (lf.n === 1 ? '🌙 Last Adventure for today' : `🌙 ${lf.n} Adventures left today`) : `🌙 ${lf.n} min left today`;
+    app.querySelector('.home-mochi').append(el('div', { class: 'limit-note' + (lf.n <= (lf.kind === 'adv' ? 1 : 5) ? ' soon' : '') }, txt));
+  }
 }
 
 // ================= Path display =================
@@ -247,6 +259,7 @@ function pathStones(p, h, { compact = false, lit = null } = {}) {
 }
 
 // ================= Adventure =================
+let busy = false;          // an Adventure's ending is showing (the play limit waits for it)
 async function runAdventure() {
   const p = profile;
   const city = J.currentCity(p);              // where on the Journey this Adventure happens
@@ -281,9 +294,12 @@ async function runAdventure() {
   }
   if (plan.arrival) J.markArrived(p, plan.arrival.stop.id);
   const result = finishSession(p, s, plan.fresh, city ? city.stop.id : null);
+  busy = true;
+  try {
   await stepsSummary(result.climbed);
   await trophyCeremony(result);
   await journeyTravel();
+  } finally { busy = false; }
   await stampEnd(s);
 }
 
@@ -293,6 +309,7 @@ function journeyCtx(onBack) {
   const p = profile;
   return {
     profile: p, screen, backBtn, onBack, canPlay: introduced(p).length > 0,
+    read: (id) => openBook(id, () => showJourney()),
     known: (c) => isIntroduced(p, c),
     // Play Hidden Hiragana in that painting with the hiragana that need it most.
     play: (scene) => {
@@ -316,10 +333,8 @@ async function journeyTravel(onBack = () => showHome()) {
   p.journeySeen = n;
   S.save();
   const ctx = journeyCtx(onBack);
-  for (const leg of J.legsBetween(from, n)) {
-    await J.showTicket(ctx, leg);
-    await J.showJourney(ctx, { trip: leg.trip, travel: [leg.from, leg.to] });
-  }
+  // The ticket sits on the map, slides away by itself, and the trip starts.
+  for (const leg of J.legsBetween(from, n)) await J.showJourney(ctx, { trip: leg.trip, travel: [leg.from, leg.to], ticket: true });
   return true;
 }
 async function showJourney() {
@@ -413,6 +428,7 @@ async function runStep(s, step, pool) {
     case 'check': return levelCheck(s, step);
     case 'review-start': return reviewStart(s, step);
     case 'arrive': return arriveCard(s, step);
+    case 'book': return readBook(s.p, step.book, { view: (cls, ...c) => s.view(cls, ...c), pages: step.pages || null });
     case 'review-end': return reviewEnd(s, step);
     case 'meet': return meet(s, step.h);
     case 'trace': return trace(s, o);
@@ -483,19 +499,75 @@ async function stampEnd(s) {
   const p = profile;
   const card = stampCard(p, true);
   const m = mochi('sleepy', 'md');
-  const done = el('button', { class: 'btn big', disabled: true }, 'Done');
+  // A natural place to stop: "Done for today" is the big button. With a daily limit that has
+  // been reached it is the only one.
+  const sleepy = B.reached(p);
+  const done = el('button', { class: 'btn big done-today', disabled: true }, sleepy ? '🌙 Good night' : '🌙 Done for today');
+  const keep = sleepy ? null : el('button', { class: 'btn soft keep-playing', disabled: true }, 'Keep playing');
   screen('stamp-end',
     el('div', { class: 'stamp-end-top' }, m, el('div', { class: 'bubble' }, el('span', { class: 'said-ja kana' }, A.line('ganbatta').ja), `Great work today! You got ${s.correctCount} right`,
       s.coinsEarned ? el('span', { class: 'earned' }, ' and earned ', kobanPill(s.coinsEarned)) : '', '.')),
     card,
-    el('div', { class: 'center' }, done));
+    el('div', { class: 'center row-btns' }, keep, done));
   await wait(700);
   A.stampThunk();
   card.querySelector('.stamp.new')?.classList.add('land');
   A.say('ganbatta', { lead: 700 });
   A.afterSpeech(done);
-  done.onclick = () => showHome();
+  done.onclick = () => showGoodnight(sleepy);
+  if (keep) { A.afterSpeech(keep); keep.onclick = () => showHome(); }
 }
+
+// ---------------- Good night ----------------
+// The end of the day: chosen by the child (Done for today) or the daily limit.
+function showGoodnight(limit = false) {
+  const p = profile;
+  const u = B.used(p);
+  const bye = A.afterSpeech(el('button', { class: 'btn big' }, 'Bye! 👋'));
+  bye.onclick = () => showProfiles();
+  screen('goodnight', nightSky(),
+    el('div', { class: 'gn-body' }, el('div', { class: 'gn-mochi' }, mochi('sleepy', 'lg'), el('div', { class: 'gn-z' }, 'z', el('span', {}, 'z'), el('span', {}, 'z'))),
+      el('div', { class: 'bubble' }, ...said(limit ? 'goodnight' : 'oyasumi'), el('span', { class: 'gn-name' }, `See you tomorrow, ${p.name}!`))),
+    el('div', { class: 'gn-today' }, `Today: 🔴 ${u.adv} ${u.adv === 1 ? 'Adventure' : 'Adventures'} · ⏱ ${Math.max(1, u.min)} min`),
+    el('div', { class: 'center' }, bye));
+  if (limit) { A.say('nemui', { interrupt: true, lead: 300 }); A.say('goodnight'); } else A.say('oyasumi', { interrupt: true, lead: 300 });
+}
+// Home while the daily limit is reached: Mochi sleeps until tomorrow.
+function showSleep() {
+  const p = profile;
+  const sw = el('button', { class: 'btn big' }, 'Change player');
+  sw.onclick = () => showProfiles();
+  screen('goodnight sleep', nightSky(),
+    el('div', { class: 'topline' }, el('div', { class: 'who', style: { '--c': p.color } }, el('span', { class: 'avatar' }, p.avatar), p.name)),
+    el('div', { class: 'gn-body' }, el('div', { class: 'gn-mochi' }, mochi('sleepy', 'lg'), el('div', { class: 'gn-z' }, 'z', el('span', {}, 'z'), el('span', {}, 'z'))),
+      el('div', { class: 'bubble' }, el('b', {}, 'Mochi is asleep 💤'), el('span', { class: 'gn-name' }, 'Come back tomorrow for a new Adventure!'))),
+    el('div', { class: 'center row-btns' }, sw),
+    el('div', { class: 'gn-grown' }, holdButton(`Grown-ups (hold): ${B.extraLabel(p)}`, 2000, () => { B.addExtra(p); S.save(); showHome(); }, 'small')));
+}
+function nightSky() {
+  const stars = Array.from({ length: 34 }, (_, i) => el('i', { style: { left: `${(i * 37) % 100}%`, top: `${(i * 53) % 60}%`, '--d': `${(i % 7) * 0.4}s` } }));
+  return el('div', { class: 'night-sky' }, el('div', { class: 'moon' }), ...stars);
+}
+// Counts time in the app for the daily limit (not on the player list or grown-up pages).
+let ticks = 0;
+setInterval(() => {
+  const p = profile;
+  if (!p || document.hidden) return;
+  const cur = app.firstElementChild;
+  if (!cur || ['profiles', 'parent', 'progress', 'goodnight'].some((c) => cur.classList.contains(c))) return;
+  logDay(p, { app: 10 });
+  if (++ticks % 6 === 0) S.save();
+  const lf = B.left(p);
+  if (!lf || lf.kind !== 'min') return;
+  const inGame = busy || cur.classList.contains('game-screen') || cur.classList.contains('stamp-end');
+  const d = p.days[dayKey()];
+  if (lf.n <= 5 && lf.n > 0 && !d.yawned) {           // nearly time: one yawn
+    d.yawned = 1;
+    A.say('nemui');
+    toast(el('span', {}, '🥱 Mochi is getting sleepy… ', el('b', {}, inGame ? 'Let’s finish this game.' : 'Time for one more game.')), 3200);
+  }
+  if (lf.n <= 0 && !inGame) { S.save(); showGoodnight(true); }
+}, 10000);
 
 function stampCard(p, animateLast = false) {
   const per = 20;
@@ -981,14 +1053,13 @@ function showTrophies() {
         const met = isIntroduced(p, h);
         const t = el('button', { class: 'trophy', 'aria-label': h, html: trophySVG(h, lvl, undefined, met) });
         if (S.settings().romaji && met) t.append(el('span', { class: 'romaji' }, kana(h).r));
-        if (met) onTap(t, () => showCharCard(h, showTrophies));
+        if (met) onTap(t, () => showCharCard(h, () => showCollections('trophies')));
         return t;
       })));
   });
   const counts = [1, 2, 3].map((l) => Object.values(p.trophies).filter((x) => x === l).length);
-  screen('trophies',
-    el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, `${p.name}’s Trophy Room`),
-      (() => { const g = el('button', { class: 'btn soft gallery-btn' }, '🖼️ Gallery'); g.onclick = showGallery; return g; })(),
+  screen('trophies collections',
+    el('div', { class: 'topline' }, backBtn(() => showHome()), collTabs('trophies'),
       el('div', { class: 'tcount' },
         el('span', { class: 'b' }, `● ${counts[0]}`), el('span', { class: 's' }, `● ${counts[1]}`), el('span', { class: 'g' }, `● ${counts[2]}`))),
     el('p', { class: 'hint-text' }, 'Bronze: Level 1 (meet & write) · Silver: Level 2 (hear & read) · Gold: Level 3 (use & mix)'),
@@ -1007,37 +1078,75 @@ function showGallery() {
       got ? el('span', { class: 'gallery-found kana' }, got.found.join(' ')) : null);
     if (got) f.onclick = () => {
       const back = el('button', { class: 'btn big' }, 'Back');
-      back.onclick = showGallery;
+      back.onclick = () => showCollections('gallery');
       screen('gallery-big', el('img', { class: 'gallery-big-img', src: sc.img, alt: sc.name }),
         el('div', { class: 'gallery-caption' }, el('b', {}, sc.name), ` · found ${got.times} time${got.times > 1 ? 's' : ''} · `, el('span', { class: 'kana' }, got.found.join(' ')), back));
     };
     return f;
   });
   const n = SCENES.filter((sc) => g[sc.id]).length;
-  screen('gallery',
-    el('div', { class: 'topline' }, backBtn(showTrophies), el('h2', {}, 'Gallery'), el('span', { class: 'hint-text' }, `${n} of ${SCENES.length} paintings`)),
+  screen('gallery collections',
+    el('div', { class: 'topline' }, backBtn(() => showHome()), collTabs('gallery'), el('span', { class: 'hint-text' }, `${n} of ${SCENES.length}`)),
     el('p', { class: 'hint-text' }, 'Find the hidden hiragana in a painting and it joins your gallery. New paintings open on Mochi’s Journey.'),
     el('div', { class: 'gallery-grid' }, ...frames));
 }
 
+// Collections: trophies, stamps, the stamp rally, the gallery and the picture books, as tabs.
+const COLL = [['trophies', '🏆 Trophies'], ['stamps', '🔴 Stamps'], ['rally', '🗾 Rally'], ['gallery', '🖼️ Gallery'], ['books', '📚 Books']];
+function collTabs(active) {
+  return el('div', { class: 'jr-tabs coll-tabs' }, ...COLL.map(([id, label]) => {
+    const b = el('button', { class: `btn soft jr-tab ${active === id ? 'on' : ''}` }, label);
+    b.onclick = () => { if (active !== id) { A.tok(); showCollections(id); } };
+    return b;
+  }));
+}
+function showCollections(tab = 'trophies') {
+  if (tab === 'gallery') return showGallery();
+  if (tab === 'books') return showBooks();
+  if (tab === 'stamps' || tab === 'rally') return showStamps(tab === 'rally' ? 'rally' : 'card');
+  return showTrophies();
+}
+
 function showStamps(page = 'card') {
   const p = profile;
-  const tab = (id, label) => {
-    const b = el('button', { class: `btn soft jr-tab ${page === id ? 'on' : ''}` }, label);
-    b.onclick = () => { if (page !== id) { A.tok(); showStamps(id); } };
-    return b;
-  };
-  const tabs = el('div', { class: 'jr-tabs' }, tab('card', '🔴 Stamp card'), tab('rally', '🗾 Stamp rally'));
+  const tabs = collTabs(page === 'rally' ? 'rally' : 'stamps');
   if (page === 'rally') {
-    screen('stamps', el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Stamp rally'), tabs),
+    screen('stamps collections', el('div', { class: 'topline' }, backBtn(() => showHome()), tabs),
       stampRally(p),
       el('p', { class: 'hint-text' }, 'Every city on Mochi’s Journey has its own stamp. Do an Adventure there to collect it!'));
     return;
   }
-  screen('stamps', el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Stamp card'), tabs),
+  screen('stamps collections', el('div', { class: 'topline' }, backBtn(() => showHome()), tabs),
     stampCard(p),
     el('p', { class: 'hint-text' }, 'Finish an Adventure to get a stamp!'));
 }
+// The picture books: one per city, opened on arrival there, to read again any time.
+function showBooks() {
+  const p = profile;
+  const covers = J.BOOK_ORDER.map((id) => {
+    const bk = BOOKS[id], st = J.cityById(id);
+    const open = J.bookOpen(p, id);
+    const reads = (p.books && p.books[id] && p.books[id].reads) || 0;
+    const c = el('button', { class: 'bk-cover' + (open ? '' : ' locked'), style: { '--c': J.inkOf(id) } },
+      el('span', { class: 'bk-cover-pic' }, open ? bk.pages[0].pic : '🔒'),
+      el('span', { class: 'bk-cover-title kana' }, ...[...bk.title].map((h) => el('span', { class: open && (isIntroduced(p, h) || 'ゃゅょ'.includes(h)) ? '' : 'dim' }, h))),
+      el('span', { class: 'bk-cover-en' }, open ? st.en : `Opens in ${st.en}`),
+      reads ? el('span', { class: 'bk-cover-reads' }, '⭐'.repeat(Math.min(3, reads))) : null);
+    if (open) c.onclick = () => openBook(id, showBooks);
+    return c;
+  });
+  const n = J.openBooks(p).length;
+  screen('books collections',
+    el('div', { class: 'topline' }, backBtn(() => showHome()), collTabs('books'), el('span', { class: 'hint-text' }, `${n} of ${J.BOOK_ORDER.length}`)),
+    el('p', { class: 'hint-text' }, 'Every city on Mochi’s Journey has a little picture book. Read it on arrival day, and again here any time!'),
+    el('div', { class: 'bk-shelf' }, ...covers));
+}
+// Read a book outside an Adventure (from the shelf or a Journey postcard).
+function openBook(id, back) {
+  const view = (cls, ...c) => screen(`${cls} bk-screen`, el('div', { class: 'topline' }, backBtn(back)), ...c);
+  readBook(profile, id, { view, again: true }).then(back);
+}
+
 // One stamp per city, like the station stamp rallies in Japan. Cities Mochi has already
 // travelled through count as collected.
 function stampRally(p) {
@@ -1116,6 +1225,7 @@ function showParent() {
       toggle('openAll', 'Open everything: all hiragana in the Dojo, and Mochi’s Town (for kids who already know hiragana)'),
       toggle('reducedMotion', 'Calmer animations')),
     el('section', { class: 'card-sec' }, el('h3', {}, 'Players'), plist),
+    dailyPlaySection(),
     backupSection(),
     versionSection(),
     el('section', { class: 'card-sec small' }, el('h3', {}, 'How it works'),
@@ -1125,6 +1235,29 @@ function showParent() {
     el('section', { class: 'card-sec small' }, el('h3', {}, 'Credits'),
       el('p', {}, 'Voices: VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ. Stroke data: KanjiVG © Ulrich Apel (CC BY-SA 3.0). Fonts: Klee One (Fontworks), M PLUS Rounded 1c (OFL).')),
   );
+}
+
+// Daily play limit, per player: after N Adventures or N minutes Mochi says good night.
+function dailyPlaySection() {
+  const rows = S.profiles().map((p) => {
+    const sel = el('select', { class: 'limit-select' }, ...B.LIMITS.map((l) => el('option', { value: l.id }, l.label)));
+    sel.value = B.limitOf(p).id;
+    const info = el('span', { class: 'small' });
+    const extra = el('button', { class: 'btn soft small-btn' }, B.extraLabel(p));
+    const refresh = () => {
+      const u = B.used(p), lf = B.left(p);
+      info.textContent = `Today: ${u.adv} ${u.adv === 1 ? 'Adventure' : 'Adventures'}, ${u.min} min` + (lf ? (lf.n > 0 ? ` · ${lf.n} ${lf.kind === 'adv' ? (lf.n === 1 ? 'Adventure' : 'Adventures') : 'min'} left` : ' · asleep until tomorrow') : '');
+      extra.textContent = B.extraLabel(p);
+      extra.style.display = lf ? '' : 'none';
+    };
+    sel.onchange = () => { p.limit = sel.value === 'off' ? undefined : sel.value; S.save(); refresh(); };
+    extra.onclick = () => { B.addExtra(p); S.save(); refresh(); };
+    refresh();
+    return el('div', { class: 'limit-row' }, el('span', { class: 'avatar' }, p.avatar), el('b', {}, p.name), sel, info, extra);
+  });
+  return el('section', { class: 'card-sec' }, el('h3', {}, '🌙 Daily play'),
+    el('p', { class: 'small' }, 'When the limit is reached, Mochi gets sleepy and says good night, and that player’s home sleeps until tomorrow. A game that has started is always allowed to finish. Minutes count all time in the app (not this page). Every Adventure also ends with a “Done for today” button.'),
+    ...rows);
 }
 
 // ---------------- Progress page (grown-ups) ----------------

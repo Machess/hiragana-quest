@@ -10,6 +10,7 @@ import * as A from './audio.js';
 import * as S from './store.js';
 import { BASIC_ROWS, ROW_CHARS, UNITS, rowComplete, rowUnits, currentUnit, unitLevel, basicDone, isIntroduced } from './learn.js';
 import { SCENES } from './games/scenes.js';
+import { BOOKS } from './books.js';
 
 // lon/lat: where the stop is on the map (a few are nudged apart so they can be tapped).
 // lx/ly: where its name goes. scene: its painting in Hidden Hiragana.
@@ -219,7 +220,7 @@ const TRAIN = `<svg viewBox="0 0 64 22" class="jr-train" aria-hidden="true"><pat
 // ctx: { profile, screen, backBtn, known(h), play(sceneId), canPlay, onBack }
 // trip: which trip to show (the current one by default).
 // travel: [from, to] (stop numbers on that trip) animates Mochi along the route; resolves on Next.
-export function showJourney(ctx0, { trip = null, travel = null } = {}) {
+export function showJourney(ctx0, { trip = null, travel = null, ticket = false } = {}) {
   const SMALL = { 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ' };
   const ctx = { ...ctx0, known: (c) => ctx0.known(SMALL[c] || c) };
   const p = ctx.profile;
@@ -303,7 +304,15 @@ export function showJourney(ctx0, { trip = null, travel = null } = {}) {
         const next = A.afterSpeech(el('button', { class: 'btn big' }, 'Next'));
         next.onclick = () => done();
         row.append(next);
-      } else if (sc) {
+      }
+      // The city's picture book, once Mochi has arrived.
+      const bookId = st.home ? 'tokyo' : st.id;
+      if (!travel && BOOKS[bookId] && bookOpen(p, bookId) && ctx.read) {
+        const rb = el('button', { class: 'btn soft jr-book' }, '📖 Book');
+        rb.onclick = () => ctx.read(bookId);
+        row.append(rb);
+      }
+      if (!travel && sc) {
         const play = el('button', { class: 'btn big jr-play' }, '🔍 Hidden Hiragana');
         if (!ctx.canPlay) { play.disabled = true; parts.push(el('p', { class: 'hint-text' }, 'Meet your first hiragana on an Adventure to play.')); }
         play.onclick = () => ctx.play(st.scene);
@@ -346,6 +355,7 @@ export function showJourney(ctx0, { trip = null, travel = null } = {}) {
   // Travelling: one hop at a time, the new part of the route fading in as Mochi goes.
   (async () => {
     showCard(Math.min(shown, last));
+    if (ticket) await ticketOverlay(ctx, { trip, from: travel[0], to: travel[1] }, ctx.app || document.querySelector('.screen.journey'));
     await wait(900);
     for (let i = travel[0]; i < travel[1]; i++) {
       A.say('shuppatsu', { interrupt: true });
@@ -376,7 +386,7 @@ export function showJourney(ctx0, { trip = null, travel = null } = {}) {
 
 // ---------------- The ticket (きっぷ) ----------------
 // Before Mochi travels: where from, where to, and a peek at the first hiragana learned there.
-export function showTicket(ctx, { trip, from, to }) {
+function ticketEl(ctx, { trip, from, to }) {
   const p = ctx.profile;
   const list = TRIPS[trip];
   const a = list[from], b = list[to];
@@ -396,12 +406,27 @@ export function showTicket(ctx, { trip, from, to }) {
     el('div', { class: 'kp-route' }, station(a), el('div', { class: 'kp-arrow' }, '→'), station(b)),
     peek,
     el('div', { class: 'kp-foot' }, el('span', {}, `Passengers: Mochi & ${p.name}`), el('span', {}, `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`)));
-  const go = A.afterSpeech(el('button', { class: 'btn huge' }, 'All aboard!'));
-  const m = mochi('stars', 'md');
-  ctx.screen('ticket', el('div', { class: 'kp-wrap' }, m, ticket), el('div', { class: 'center' }, go));
+  return { ticket, line: mode === 'bullet' ? 'shinkansen' : 'kippu' };
+}
+// The ticket on top of the map: Mochi says what it is, then it slides away by itself (or when
+// tapped) and the trip starts.
+function ticketOverlay(ctx, leg, host) {
+  const { ticket, line } = ticketEl(ctx, leg);
+  const layer = el('div', { class: 'kp-layer' }, ticket, el('div', { class: 'kp-tap hint-text' }, 'All aboard!'));
+  host.append(layer);
   A.chime(1);
-  A.say(mode === 'bullet' ? 'shinkansen' : 'kippu', { lead: 500 });
-  return new Promise((r) => { go.onclick = () => r(); });
+  A.say(line, { lead: 500 });
+  return new Promise((res) => {
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      layer.classList.add('gone');
+      setTimeout(() => { layer.remove(); res(); }, 700);
+    };
+    layer.addEventListener('click', go);
+    wait(900).then(() => A.idle()).then(() => wait(1600)).then(go);
+  });
 }
 // The ticket(s) and map rides for a move along the journey (linear positions from → to).
 export function legsBetween(from, to) {
@@ -455,3 +480,17 @@ export function passed(p, id) {
   const i2 = STATIONS.findIndex((x) => x.id === id);
   return pos.trip === 2 && i2 >= 0 && i2 < pos.i;
 }
+
+// ---------------- Picture books ----------------
+// A city's picture book opens when Mochi arrives there (Tokyo's: when Mochi comes home).
+export const BOOK_ORDER = [...STOPS.slice(1, BASIC_ROWS).map((s) => s.id), 'tokyo', ...STATIONS.filter((s) => s.units).map((s) => s.id)];
+export function bookOpen(p, id) {
+  if (S.settings().openAll) return true;
+  const pos = position(p);
+  if (id === 'tokyo') return pos.trip === 2;
+  const i1 = STOPS.findIndex((x) => x.id === id);
+  if (i1 > 0) return pos.trip === 2 || pos.i >= i1;
+  const i2 = STATIONS.findIndex((x) => x.id === id);
+  return pos.trip === 2 && i2 > 0 && pos.i >= i2;
+}
+export const openBooks = (p) => BOOK_ORDER.filter((id) => bookOpen(p, id));
