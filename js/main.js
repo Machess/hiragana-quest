@@ -152,17 +152,36 @@ function adventurePreview(p) {
   const fresh = L.newCharsForSession(p);
   const units = L.rowUnits(u.row);
   const at = units.indexOf(u);
-  const rv = dailyReview(p, u.chars);
+  const arrive = J.arrivalDue(p);
+  const rv = arrive ? null : dailyReview(p, u.chars);
   return el('div', { class: 'adv-preview quest' },
+    cityLine(p, arrive),
     rv ? el('div', { class: 'review-note' }, '☀️ First a short review: ', el('span', { class: 'kana' }, rv[0].chars.join(' '))) : null,
-    el('div', { class: 'quest-now' }, fresh.length ? 'New: ' : 'Now: ', el('b', { class: 'kana' }, u.chars.join(' ')),
-      el('span', {}, ` · Level ${lv + 1} · ${L.LEVELS[lv + 1].icon} ${L.LEVELS[lv + 1].name}`)),
+    arrive
+      ? el('div', { class: 'quest-now' }, '🎒 Arrival day: a look around and a review. New hiragana next time.')
+      : el('div', { class: 'quest-now' }, fresh.length ? 'New: ' : 'Now: ', el('b', { class: 'kana' }, u.chars.join(' ')),
+        el('span', {}, ` · Level ${lv + 1} · ${L.LEVELS[lv + 1].icon} ${L.LEVELS[lv + 1].name}`)),
     el('div', { class: 'quest-units' }, ...units.map((x, i) => {
       const l = L.unitLevel(p, x);
       return el('div', { class: `unit ${i === at ? 'now' : i > at ? 'later' : ''}` },
         el('span', { class: 'unit-kana kana' }, x.chars.join('')),
         el('span', { class: 'unit-stones' }, ...[1, 2, 3].map((n) => el('i', { class: n <= l ? `on m${n}` : '' }))));
     })));
+}
+
+// The postcard line above the Adventure: which city Mochi is in.
+function cityLine(p, arrive) {
+  const c = J.currentCity(p);
+  if (!c) return null;
+  const sc = c.stop.scene && J.sceneOf(c.stop.scene) && J.sceneOpen(p, c.stop.scene) ? J.sceneOf(c.stop.scene) : null;
+  const where = c.trip === 1 ? `Stop ${c.i + 1} of ${L.BASIC_ROWS}` : `🚄 Station ${c.i} of ${J.STATIONS.length - 1}`;
+  const line = el('button', { class: 'adv-city', 'aria-label': 'Mochi’s Journey' },
+    sc ? el('img', { src: sc.img, alt: '' }) : el('span', { class: 'adv-city-pic' }, c.trip === 2 ? '🚄' : '🗾'),
+    el('span', { class: 'adv-city-name' }, el('span', {}, `📍 ${arrive ? 'Just arrived in ' : 'In '}`), el('b', {}, c.stop.en),
+      el('span', { class: 'kana adv-city-kana' }, ...[...c.stop.kana].map((h) => el('span', { class: isIntroduced(p, h) || 'ゃゅょ'.includes(h) ? '' : 'dim' }, h)))),
+    el('span', { class: 'adv-city-where' }, where));
+  line.onclick = () => showJourney();
+  return line;
 }
 
 function showHome(greet = false) {
@@ -230,16 +249,18 @@ function pathStones(p, h, { compact = false, lit = null } = {}) {
 // ================= Adventure =================
 async function runAdventure() {
   const p = profile;
+  const city = J.currentCity(p);              // where on the Journey this Adventure happens
   const plan = planAdventure(p);
   A.preloadChars(plan.pool);
   const s = new Session({ profile: p, root: app, steps: plan.steps.length, onExit: () => showHome() });
+  s.cityScene = plan.arrival ? null : J.cityScene(p);
   try {
     for (let i = 0; i < plan.steps.length; i++) {
       const step = plan.steps[i];
       if (i > 0) await s.calm(900);   // let the last game finish talking, then a breath
       const r = await runStep(s, step, plan.pool);
       if (s.exited) return;
-      if (!['meet', 'review-start', 'review-end'].includes(step.type)) s.cleared();
+      if (!['meet', 'review-start', 'review-end', 'arrive'].includes(step.type)) s.cleared();
       s.nextStep();
       // Nearly everything right first try: offer the next level straight away (once per adventure).
       const answered = s.correctCount + s.missCount;
@@ -258,7 +279,8 @@ async function runAdventure() {
     if (e instanceof ExitError) return;
     throw e;
   }
-  const result = finishSession(p, s, plan.fresh);
+  if (plan.arrival) J.markArrived(p, plan.arrival.stop.id);
+  const result = finishSession(p, s, plan.fresh, city ? city.stop.id : null);
   await stepsSummary(result.climbed);
   await trophyCeremony(result);
   await journeyTravel();
@@ -283,15 +305,21 @@ function journeyCtx(onBack) {
 }
 // Mochi travels to every stop reached since the map was last seen (only the latest hop the
 // first time, for a player who was already on the way when the Journey came).
+// Each move starts with a ticket. Normal play moves one stop at a time; the end of the first trip
+// is two (home to Tokyo, then the bullet train to the first station).
 async function journeyTravel(onBack = () => showHome()) {
   const p = profile;
-  const n = J.reached(p);
-  if (p.journeySeen == null) p.journeySeen = Math.max(0, n - 1);
-  if (n <= p.journeySeen) return false;
-  const from = Math.max(p.journeySeen, n - 3);
+  const n = J.position(p).linear;
+  const seen = p.journeySeen == null ? Math.max(0, n - 1) : p.journeySeen;
+  if (n <= seen) { if (p.journeySeen == null) { p.journeySeen = n; S.save(); } return false; }
+  const from = seen >= n - 2 ? seen : n - 1;
   p.journeySeen = n;
   S.save();
-  await J.showJourney(journeyCtx(onBack), { travel: [from, n] });
+  const ctx = journeyCtx(onBack);
+  for (const leg of J.legsBetween(from, n)) {
+    await J.showTicket(ctx, leg);
+    await J.showJourney(ctx, { trip: leg.trip, travel: [leg.from, leg.to] });
+  }
   return true;
 }
 async function showJourney() {
@@ -307,6 +335,23 @@ function openRoom() {
 // ---------------- Mochi's daily review ----------------
 // The first Adventure of the day opens with the hiragana that are due again (spaced review).
 function greetingLine() { const h = new Date().getHours(); return h < 11 ? 'ohayou' : h < 18 ? 'konnichiwa' : 'konbanwa'; }
+// Arrival day: Mochi has just arrived in a new city on the Journey.
+function arriveCard(s, { city, label }) {
+  const st = J.cityById(city);
+  const sc = st.scene && J.sceneOf(st.scene);
+  const what = ['No new hiragana today. Let’s look around and wake up ', el('b', {}, label), '.'];
+  return new Promise((res) => {
+    const go = A.afterSpeech(el('button', { class: 'btn big' }, 'Let’s look around!'));
+    s.view('check-card arrive',
+      el('h2', {}, `🎒 Arrival day: ${st.en}`),
+      sc ? el('img', { class: 'arrive-pic', src: sc.img, alt: sc.name }) : el('div', { class: 'arrive-pic empty' }, '🗾'),
+      el('div', { class: 'check-side' }, mochi('stars', 'lg'), el('div', { class: 'bubble' }, ...said(`yokoso_${city}`), el('span', { class: 'arrive-what' }, ...what))),
+      el('div', { class: 'center' }, go));
+    A.say(`yokoso_${city}`, { lead: 300 });
+    go.addEventListener('click', res, { once: true });
+  });
+}
+
 function reviewStart(s, { chars }) {
   s.review = { chars: new Set(chars), seen: new Set(), bad: new Set() };
   return new Promise((res) => {
@@ -367,6 +412,7 @@ async function runStep(s, step, pool) {
   switch (step.type) {
     case 'check': return levelCheck(s, step);
     case 'review-start': return reviewStart(s, step);
+    case 'arrive': return arriveCard(s, step);
     case 'review-end': return reviewEnd(s, step);
     case 'meet': return meet(s, step.h);
     case 'trace': return trace(s, o);
@@ -460,6 +506,11 @@ function stampCard(p, animateLast = false) {
     const st = slice[i];
     if (!st) return el('div', { class: 'slot' }, el('span', { class: 'slot-n' }, i + 1));
     const isNew = animateLast && i === slice.length - 1;
+    // Stamp rally: Adventures on the Journey get the city's own stamp.
+    if (st.city) {
+      return el('div', { class: 'slot' }, el('div', { class: 'stamp city' + (isNew ? ' new' : ''),
+        style: { '--r': ((st.date % 17) - 8) + 'deg', color: J.inkOf(st.city), borderColor: J.inkOf(st.city) }, html: J.stampSVG(st.city) }));
+    }
     return el('div', { class: 'slot' },
       el('div', { class: 'stamp' + (isNew ? ' new' : ''), style: { '--r': ((st.date % 17) - 8) + 'deg' } }, st.h));
   });
@@ -969,11 +1020,44 @@ function showGallery() {
     el('div', { class: 'gallery-grid' }, ...frames));
 }
 
-function showStamps() {
+function showStamps(page = 'card') {
   const p = profile;
-  screen('stamps', el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Stamp card')),
+  const tab = (id, label) => {
+    const b = el('button', { class: `btn soft jr-tab ${page === id ? 'on' : ''}` }, label);
+    b.onclick = () => { if (page !== id) { A.tok(); showStamps(id); } };
+    return b;
+  };
+  const tabs = el('div', { class: 'jr-tabs' }, tab('card', '🔴 Stamp card'), tab('rally', '🗾 Stamp rally'));
+  if (page === 'rally') {
+    screen('stamps', el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Stamp rally'), tabs),
+      stampRally(p),
+      el('p', { class: 'hint-text' }, 'Every city on Mochi’s Journey has its own stamp. Do an Adventure there to collect it!'));
+    return;
+  }
+  screen('stamps', el('div', { class: 'topline' }, backBtn(() => showHome()), el('h2', {}, 'Stamp card'), tabs),
     stampCard(p),
     el('p', { class: 'hint-text' }, 'Finish an Adventure to get a stamp!'));
+}
+// One stamp per city, like the station stamp rallies in Japan. Cities Mochi has already
+// travelled through count as collected.
+function stampRally(p) {
+  const pos = J.position(p);
+  const row = (title, list, open) => el('div', { class: 'rally-trip' + (open ? '' : ' later') },
+    el('h3', {}, title),
+    el('div', { class: 'rally-grid' }, ...list.map((st) => {
+      const n = J.rallyCount(p, st.id);
+      const got = n > 0 || J.passed(p, st.id);
+      return el('div', { class: 'rally-city' },
+        el('div', { class: 'slot' }, got
+          ? el('div', { class: 'stamp city', style: { '--r': (((st.id.length * 7) % 13) - 6) + 'deg', color: J.inkOf(st.id), borderColor: J.inkOf(st.id) }, html: J.stampSVG(st.id) })
+          : el('span', { class: 'slot-n kana' }, st.kana[0])),
+        el('span', { class: 'rally-name' }, st.en),
+        el('span', { class: 'rally-n' }, n ? `× ${n}` : got ? '✓' : ''));
+    })));
+  const [t1, t2] = J.RALLY;
+  return el('div', { class: 'rally' },
+    row('Trip 1 · all around Japan', t1, true),
+    row('Trip 2 · by bullet train', t2, pos.trip === 2));
 }
 
 // ================= Parent area =================
@@ -1013,7 +1097,7 @@ function showParent() {
       }));
     const locked = ROW_CHARS.findIndex((r, i) => !rowUnlocked(p, i));
     return el('details', { class: 'pp' },
-      el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items, ${J.reached(p)} of 10 journey stops `,
+      el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items, on the Journey: ${(J.currentCity(p) || { stop: { en: 'trip complete' } }).stop.en} `,
         (() => { const b = el('button', { class: 'btn soft pp-progress' }, '📈 Progress'); b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showProgress(p); }; return b; })()),
       (() => { const u = L.currentUnit(p); return u ? el('p', { class: 'small' }, `Now learning ${u.chars.join(' ')}: Level ${L.unitLevel(p, u) + 1} of 3 (${L.LEVELS[L.unitLevel(p, u) + 1].name}).`) : null; })(),
       locked > 0 ? el('p', { class: 'small' }, `Next row (${ROW_CHARS[locked].label}) opens when every pair in the ${ROW_CHARS[locked - 1].label} row has reached Level 3.`) : null,

@@ -7,6 +7,7 @@ import { kobanPill } from './ui.js';
 import * as A from './audio.js';
 import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
 import { save } from './store.js';
+import { arrivalDue, rowsLabel, unitsAt } from './journey.js';
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -204,6 +205,8 @@ export const calm = (s, pause) => s.calm(pause);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export function planAdventure(p) {
   ensureUnits(p);
+  const arrive = arrivalDue(p);
+  if (arrive) return planArrival(p, arrive);
   const u = currentUnit(p);
   const rv = dailyReview(p, u ? u.chars : []);
   if (!u) { const r = planReview(p); return rv ? { ...r, steps: [...rv, ...r.steps] } : r; }
@@ -302,6 +305,25 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
 }
 
 // Everything is gold: mixed review, weakest hiragana first.
+// Arrival day in a new city: no new hiragana. A look around, then the city before is reviewed
+// (the row just turned gold), with Hidden Hiragana in the new city's painting. New hiragana
+// start on the next Adventure.
+function planArrival(p, city) {
+  const known = introduced(p);
+  const sounds = known.filter(hasSound);
+  let prev = city.prev.filter((h) => known.includes(h));
+  if (prev.length < 3) prev = reviewChars(p, sounds, 6);          // the first bullet-train station
+  const heard = prev.filter(hasSound);
+  const weak = reviewChars(p, prev, Math.min(4, prev.length));
+  const label = city.trip === 1 || city.i > 1 ? rowsLabel(unitsAt(city.trip, city.i - 1)) : 'the hiragana from your first trip';
+  const steps = [{ type: 'arrive', city: city.stop.id, label }];
+  if (heard.length >= 2) steps.push({ type: pick(['listen', 'detective', 'goldfish']), only: heard.slice(0, 6), pool: sounds, count: Math.min(6, Math.max(4, heard.length)) });
+  steps.push({ type: 'hidden', only: prev.slice(0, 6), pool: known, count: Math.min(6, prev.length), scene: city.stop.scene || null });
+  steps.push({ type: pick(['picwrite', 'dictation']), only: weak.slice(0, 3), pool: known, count: Math.min(3, weak.length) });
+  steps.push({ type: pick(['sushi', 'readmatch', 'karuta', 'spot']), boost: prev, pool: known, count: 4 });
+  return { fresh: [], pool: known, steps, arrival: city };
+}
+
 function planReview(p) {
   const known = introduced(p);
   const weak = reviewChars(p, known.filter(hasSound), 6);
@@ -314,11 +336,12 @@ function planReview(p) {
   return { fresh: [], pool: known, steps };
 }
 
-export function finishSession(p, s, fresh) {
+export function finishSession(p, s, fresh, city = null) {
   const { earned, rows } = updateTrophies(p);
   const top = Object.entries(s.practiced).sort((a, b) => b[1] - a[1]).map(([h]) => h);
   const stampChar = fresh[0] || top[0] || 'あ';
-  p.stamps.push({ date: Date.now(), h: stampChar, chars: [...new Set([...fresh, ...top.slice(0, 4)])] });
+  // The stamp is the city's own (stamp rally) when the Adventure happened on the Journey.
+  p.stamps.push({ date: Date.now(), h: stampChar, chars: [...new Set([...fresh, ...top.slice(0, 4)])], ...(city ? { city } : {}) });
   save();
   s.earned(addCoins(p, EARN.adventure + rows.length * EARN.row));
   s.end();

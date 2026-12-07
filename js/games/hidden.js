@@ -25,7 +25,8 @@ function nextScene(p, want) {
 
 export async function hidden(s, { pool, boost = [], only = null, count = 3, scene: sceneId = null }) {
   const p = s.p;
-  const scene = nextScene(p, sceneId);
+  // On an Adventure the city's own painting comes up most of the time.
+  const scene = nextScene(p, sceneId || (s.cityScene && Math.random() < 0.7 ? s.cityScene : null));
   // What to find: every chosen hiragana (Dojo), or the ones being practised (Adventure),
   // as many as the painting has room for. Fewer than 5: two of each (three if only one).
   const free = scene.spots.filter((x) => x.y * W > 118);      // never under the top bar

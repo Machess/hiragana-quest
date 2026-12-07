@@ -295,5 +295,166 @@
   "en": "My room!",
   "kk": "マイ ルーム！",
   "new": true
+ },
+ {
+  "id": "yokoso_fuji",
+  "ja": "ようこそ、ふじさんへ！",
+  "en": "Welcome to Mount Fuji!",
+  "kk": "ウェルカム トゥー マウント フジ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_shirakawa",
+  "ja": "ようこそ、しらかわごうへ！",
+  "en": "Welcome to Shirakawa-go!",
+  "kk": "ウェルカム トゥー シラカワゴー！",
+  "new": true
+ },
+ {
+  "id": "yokoso_kyoto",
+  "ja": "ようこそ、きょうとへ！",
+  "en": "Welcome to Kyoto!",
+  "kk": "ウェルカム トゥー キョート！",
+  "new": true
+ },
+ {
+  "id": "yokoso_nara",
+  "ja": "ようこそ、ならへ！",
+  "en": "Welcome to Nara!",
+  "kk": "ウェルカム トゥー ナラ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_himeji",
+  "ja": "ようこそ、ひめじへ！",
+  "en": "Welcome to Himeji!",
+  "kk": "ウェルカム トゥー ヒメジ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_miyajima",
+  "ja": "ようこそ、みやじまへ！",
+  "en": "Welcome to Miyajima!",
+  "kk": "ウェルカム トゥー ミヤジマ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_nagasaki",
+  "ja": "ようこそ、ながさきへ！",
+  "en": "Welcome to Nagasaki!",
+  "kk": "ウェルカム トゥー ナガサキ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_okinawa",
+  "ja": "ようこそ、おきなわへ！",
+  "en": "Welcome to Okinawa!",
+  "kk": "ウェルカム トゥー オキナワ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_hokkaido",
+  "ja": "ようこそ、ほっかいどうへ！",
+  "en": "Welcome to Hokkaido!",
+  "kk": "ウェルカム トゥー ホッカイドー！",
+  "new": true
+ },
+ {
+  "id": "yokoso_nagoya",
+  "ja": "ようこそ、なごやへ！",
+  "en": "Welcome to Nagoya!",
+  "kk": "ウェルカム トゥー ナゴヤ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_osaka",
+  "ja": "ようこそ、おおさかへ！",
+  "en": "Welcome to Osaka!",
+  "kk": "ウェルカム トゥー オーサカ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_kobe",
+  "ja": "ようこそ、こうべへ！",
+  "en": "Welcome to Kobe!",
+  "kk": "ウェルカム トゥー コーベ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_okayama",
+  "ja": "ようこそ、おかやまへ！",
+  "en": "Welcome to Okayama!",
+  "kk": "ウェルカム トゥー オカヤマ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_hiroshima",
+  "ja": "ようこそ、ひろしまへ！",
+  "en": "Welcome to Hiroshima!",
+  "kk": "ウェルカム トゥー ヒロシマ！",
+  "new": true
+ },
+ {
+  "id": "yokoso_hakata",
+  "ja": "ようこそ、はかたへ！",
+  "en": "Welcome to Hakata!",
+  "kk": "ウェルカム トゥー ハカタ！",
+  "new": true
+ },
+ {
+  "id": "j_nagoya",
+  "ja": "ここは なごや！",
+  "en": "This is Nagoya!",
+  "kk": "ディス イズ ナゴヤ！",
+  "new": true
+ },
+ {
+  "id": "j_osaka",
+  "ja": "ここは おおさか！",
+  "en": "This is Osaka!",
+  "kk": "ディス イズ オーサカ！",
+  "new": true
+ },
+ {
+  "id": "j_kobe",
+  "ja": "ここは こうべ！",
+  "en": "This is Kobe!",
+  "kk": "ディス イズ コーベ！",
+  "new": true
+ },
+ {
+  "id": "j_okayama",
+  "ja": "ここは おかやま！",
+  "en": "This is Okayama!",
+  "kk": "ディス イズ オカヤマ！",
+  "new": true
+ },
+ {
+  "id": "j_hiroshima",
+  "ja": "ここは ひろしま！",
+  "en": "This is Hiroshima!",
+  "kk": "ディス イズ ヒロシマ！",
+  "new": true
+ },
+ {
+  "id": "j_hakata",
+  "ja": "ここは はかた！",
+  "en": "This is Hakata!",
+  "kk": "ディス イズ ハカタ！",
+  "new": true
+ },
+ {
+  "id": "kippu",
+  "ja": "きっぷ だよ！",
+  "en": "Here is our ticket!",
+  "kk": "ヒア イズ アワー チケット！",
+  "new": true
+ },
+ {
+  "id": "shinkansen",
+  "ja": "しんかんせん だ！",
+  "en": "It’s the bullet train!",
+  "kk": "イッツ ザ ブレット トレイン！",
+  "new": true
  }
 ]
