@@ -8,7 +8,9 @@ import numpy as np
 from PIL import Image
 
 SRC = '/home/claude/hiragana-quest/js/games/scenes.js'
-IMG = {'fuji': 1, 'festival': 2, 'river': 3, 'snow': 4, 'castle': 5, 'nara': 'nara', 'miyajima': 'miyajima', 'nagasaki': 'nagasaki', 'okinawa': 'okinawa', 'hokkaido': 'hokkaido'}
+IMG = {'fuji': 1, 'festival': 2, 'river': 3, 'snow': 4, 'castle': 5, 'nara': 'nara', 'miyajima': 'miyajima', 'nagasaki': 'nagasaki', 'okinawa': 'okinawa', 'hokkaido': 'hokkaido', 'nagoya': 'nagoya', 'osaka': 'osaka', 'kobe': 'kobe', 'okayama': 'okayama', 'hiroshima': 'hiroshima', 'hakata': 'hakata'}
+# Areas where nothing is hidden (the Peace Memorial dome in Hiroshima).
+AVOID = {'hiroshima': [(1290, 260, 1500, 480)]}
 srcpng = lambda v: f"/home/claude/paint/scene{v}.png" if isinstance(v, int) else f"/home/claude/paint/{v}.png"
 TOP = 165            # keep clear of the top bar (1600×1000 picture coordinates)
 GAP = 96            # minimum distance between spots
@@ -60,6 +62,7 @@ for sc in scenes:
         if len(hand) + len(extra) >= WANT: break
         if sd > 40: break
         if any((x - a) ** 2 + (y - b) ** 2 < GAP ** 2 for a, b in placed): continue
+        if any(x0 - 40 < x < x1 + 40 and y0 - 40 < y < y1 + 40 for x0, y0, x1, y1 in AVOID.get(sc['id'], [])): continue
         placed.append((x, y))
         extra.append(dict(x=x, y=y, s=48, kind='blend', ink=ink_for(px, x, y), r=int(np.random.default_rng(x * 7 + y).integers(-10, 11))))
     sc['spots'] = hand + extra
