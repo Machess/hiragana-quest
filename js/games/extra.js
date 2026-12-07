@@ -1,7 +1,7 @@
 // Goldfish Scoop, Memory Match, Karuta.
 import { said, el, mochi, wait, speakerIcon, onTap, reduced } from '../ui.js';
 import * as A from '../audio.js';
-import { kana, record, pickTargets, distractors, shuffle } from '../learn.js';
+import { kana, record, pickTargets, distractors, shuffle, choicesFor, unlearnedFill } from '../learn.js';
 import { save } from '../store.js';
 import { guard, calm } from '../session.js';
 
@@ -61,19 +61,22 @@ export async function goldfish(s, { pool, boost = [], only = null, count = 6 }) 
   }
 
   function spawn(h) {
+    // A busy pond: 8 fish (10 once the sound is well known), only one of them the right one.
     const hear = (p.chars[h] || {}).hear || 0;
-    const n = Math.min(pool.length, hear < 0.4 ? 3 : 4);
-    const chars = shuffle([h, ...distractors(h, pool, n - 1, hear > 0.4)]);
+    const n = hear > 0.6 ? 10 : 8;
+    const chars = shuffle([h, ...choicesFor(p, h, pool, n, { practised: hear > 0.4 })]);
+    pond.classList.toggle('many', chars.length > 8);
     fishes.forEach((f) => { f.gone = true; f.node.classList.add('leave'); setTimeout(() => f.node.remove(), 600); });
     const W = pond.clientWidth, H = pond.clientHeight;
-    const lane = H / chars.length;
+    // two fish per lane, one starting on each side
+    const lanes = Math.ceil(chars.length / 2), lane = (H - 40) / lanes;
     fishes = chars.map((c, i) => {
       const body = el('div', { class: 'fish-body', html: fishSVG(FISH_COLORS[(i + caught) % FISH_COLORS.length]) });
       // .fish moves (transform set every frame); .fish-inner handles the scoop animation.
       const node = el('button', { class: 'fish', 'aria-label': 'fish' },
         el('div', { class: 'fish-inner' }, body, el('span', { class: 'fish-label' }, c)));
       const speed = reduced() ? 18 : 30 + Math.random() * 30;
-      const f = { c, node, body, x: Math.random() * Math.max(10, W - 200), y: lane * i + Math.random() * lane * 0.2, vx: (Math.random() < 0.5 ? -1 : 1) * speed, t: Math.random() * 6, wob: 1 + Math.random(), dart: false, gone: false };
+      const f = { c, node, body, x: (i % 2 ? W / 2 : 0) + Math.random() * Math.max(10, W / 2 - 200), y: lane * Math.floor(i / 2) + Math.random() * lane * 0.25, vx: (Math.random() < 0.5 ? -1 : 1) * speed, t: Math.random() * 6, wob: 1 + Math.random(), dart: false, gone: false };
       pond.append(node);
       return f;
     });
@@ -206,6 +209,8 @@ export async function karuta(s, { pool, boost = [], only = null, players }) {
   const chars = [...new Set([...(only || []).slice(0, nCards), ...boost.filter((h) => pool.includes(h)), ...pickTargets(s.p, pool, nCards * 3, boost)])].slice(0, nCards);
   while (chars.length < nCards) chars.push(pool.find((h) => !chars.includes(h)));
   const order = shuffle(chars);
+  // Few hiragana learned: the table is filled up with ones not met yet. They are never called.
+  const decoys = unlearnedFill(s.p, chars, Math.max(0, 6 - chars.length));
   const score = players.map(() => 0);
   let mochiScore = 0;
 
@@ -215,7 +220,7 @@ export async function karuta(s, { pool, boost = [], only = null, players }) {
     const side = el('div', { class: `k-side p${i} ${!solo && i === 1 ? 'flip' : ''}` },
       el('div', { class: 'k-name' }, el('span', { class: 'emoji' }, pl.avatar), pl.name, pile), grid);
     const cardNodes = {};
-    shuffle(chars).forEach((h) => {
+    shuffle([...chars, ...decoys]).forEach((h) => {
       const c = el('button', { class: 'k-card', 'aria-label': 'card', 'data-h': h }, el('span', { class: 'kana' }, h));
       cardNodes[h] = c;
       grid.append(c);

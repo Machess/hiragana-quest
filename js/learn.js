@@ -352,6 +352,41 @@ export function distractors(target, pool, n, preferLookalike = true) {
   const rest = shuffle(others.filter((h) => !look.includes(h)));
   return [...look, ...rest].slice(0, n);
 }
+// ---------------- Choices: never just two ----------------
+// The other options in a choice game. Learned hiragana first (look-alikes and this child's own
+// mix-ups when the target is well practised), then, when too few are learned, hiragana not met
+// yet: mostly the next ones on the path (so their shapes and sounds become familiar before they
+// are taught), then any of the 46. Those are never the answer. For a brand-new target the
+// unlearned ones are picked to look clearly different, so the first meeting stays fair.
+const MIN_CHOICES = 5;
+export function choiceCount(p, h) {
+  return stepOf(p, h) >= S.write ? 6 : MIN_CHOICES;
+}
+export const isLookalike = (a, b) => LOOKALIKE.some((g) => g.includes(a) && g.includes(b));
+function upcoming(p) {
+  const next = [];
+  for (const u of UNITS) for (const h of u.chars) if (!isIntroduced(p, h) && hasSound(h)) next.push(h);
+  return next;
+}
+// Hiragana not met yet, to fill a board: the next ones on the path first.
+export function unlearnedFill(p, exclude, n) {
+  const up = upcoming(p).filter((h) => !exclude.includes(h));
+  return [...shuffle(up.slice(0, 10)), ...shuffle(up.slice(10, 24))].slice(0, n);
+}
+export function choicesFor(p, target, pool, n, { practised = null } = {}) {
+  const strong = practised ?? stepOf(p, target) > S.hear;
+  const known = pool.filter((h) => h !== target && hasSound(h) && isIntroduced(p, h));
+  // this child's own mix-ups with the target come first once it is well practised
+  const mixed = strong ? Object.entries(p.mixups || {}).filter(([k]) => k.split('|').includes(target))
+    .sort((a, b) => b[1].n - a[1].n).map(([k]) => k.split('|').find((x) => x !== target)).filter((h) => known.includes(h)) : [];
+  const fromKnown = [...new Set([...mixed, ...distractors(target, known, n - 1, strong)])].slice(0, n - 1);
+  if (fromKnown.length >= n - 1) return fromKnown;
+  const up = upcoming(p).filter((h) => h !== target && !fromKnown.includes(h) && (strong || !isLookalike(target, h)));
+  const soon = shuffle(up.slice(0, 10));
+  const later = shuffle(up.slice(10).filter((h) => BASIC.has(h) || up.indexOf(h) < 20));
+  return [...fromKnown, ...soon, ...later].slice(0, n - 1);
+}
+
 export function shuffle(a) {
   a = a.slice();
   for (let k = a.length - 1; k > 0; k--) {

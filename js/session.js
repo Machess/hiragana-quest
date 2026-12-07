@@ -161,7 +161,7 @@ export class Session {
     this.missCount++;
     logDay(this.p, { slips: 1 });
     if (this.review && h) { this.review.seen.add(h); this.review.bad.add(h); }
-    if (h && picked && picked !== h) this.mixup(h, picked);
+    if (h && picked && picked !== h && isIntroduced(this.p, picked)) this.mixup(h, picked);   // (not met yet: a miss, not a mix-up)
     if (h) this.practiced[h] = (this.practiced[h] || 0) + 1;
     A.tok();
   }
@@ -346,14 +346,18 @@ function planArrival(p, city) {
   return { fresh: [], pool: known, steps, arrival: city };
 }
 
+// Practice (everything gold, or waiting for the tutor): every learned hiragana gets its turn,
+// weakest first, rotating through them over the steps, with Hidden Hiragana and a mix of games.
 function planReview(p) {
   const known = introduced(p);
-  const weak = reviewChars(p, known.filter(hasSound), 6);
+  const order = reviewChars(p, known.filter(hasSound), known.length);
+  const rot = (k, n) => (order.length ? Array.from({ length: Math.min(n, order.length) }, (_, i) => order[(k + i) % order.length]) : []);
   const steps = [
-    { type: pick(['listen', 'detective']), only: weak.slice(0, 4), count: 4 },
-    { type: pick(['picwrite', 'dictation']), only: weak.slice(0, 3), count: 3 },
-    { type: pick(['sushi', 'readmatch', 'river']), boost: weak, count: 3 },
-    { type: pick(['karuta', 'spot', 'goldfish', 'memory']), boost: weak, count: 5 },
+    { type: pick(['listen', 'detective']), only: rot(0, 5), count: Math.min(5, order.length) },
+    { type: 'goldfish', only: rot(5, 5), count: Math.min(5, order.length) },
+    { type: pick(['picwrite', 'dictation']), only: rot(2, 3), count: Math.min(3, order.length) },
+    { type: 'hidden', only: rot(4, 6), count: Math.min(6, known.length) },
+    { type: pick(['sushi', 'readmatch', 'river', 'spot', 'memory', 'karuta']), boost: order.slice(0, 4), count: 4 },
   ];
   return { fresh: [], pool: known, steps };
 }

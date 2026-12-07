@@ -715,7 +715,7 @@ const DOJO_GAMES = [
   { id: 'memory', name: 'Memory', emoji: '🃏', pool: 2 },
   { id: 'hidden', name: 'Hidden Hiragana', emoji: '🏮', pool: 2 },
   { id: 'tsu', name: 'Little っ', emoji: '🤫' },
-  { id: 'karuta', name: 'Karuta', emoji: '🎴', pool: 4 },
+  { id: 'karuta', name: 'Karuta', emoji: '🎴', pool: 2 },   // (the table is filled up with hiragana not met yet)
 ];
 function dojoPool(p, sel) { return [...new Set([...introduced(p), ...sel])]; }
 // Hear-and-pick games skip the little っ (it has no sound of its own); it has its own game.

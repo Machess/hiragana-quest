@@ -1,7 +1,7 @@
 // Core games: Meet, the writing pad (Trace / Copy / Write), Listen & Pick, Picture Write, Dictation.
 import { said, el, mochi, wait, speakerIcon, icon, onTap } from '../ui.js';
 import * as A from '../audio.js';
-import { kana, record, introduce, pickTargets, distractors, shuffle, writingMode, stepOf, S, units, plainOf } from '../learn.js';
+import { kana, record, introduce, pickTargets, distractors, shuffle, writingMode, stepOf, S, units, plainOf, choicesFor, choiceCount } from '../learn.js';
 import { createTracePad, animatedKanaSVG, kanaSVG } from '../trace.js';
 import { settings } from '../store.js';
 import { guard, calm } from '../session.js';
@@ -158,9 +158,8 @@ export async function listen(s, { pool, boost = [], only = null, count = 6 }) {
   for (const h of targets) {
     await calm(s, 700);
     const st = stepOf(p, h);
-    let n = st <= S.hear ? 2 : st <= S.read ? 3 : 4;
-    n = Math.min(n, pool.length);
-    const options = shuffle([h, ...distractors(h, pool, n - 1, st > S.hear)]);
+    // At least five to choose from (see choicesFor): learned ones first, then ones not met yet.
+    const options = shuffle([h, ...choicesFor(p, h, pool, choiceCount(p, h))]);
     const m = mochi('idle', 'md');
     let firstTry = true;
     const sp = speaker(() => A.tapKana(h), 'xl');

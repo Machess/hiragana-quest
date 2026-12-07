@@ -2,7 +2,7 @@
 // Layout is for the 1280x800 stage; animations use transform/opacity only.
 import { said, el, mochi, wait, speakerIcon, onTap } from '../ui.js';
 import * as A from '../audio.js';
-import { record, pickTargets, distractors, shuffle, lookalikePairs, mastery, playableWords, units } from '../learn.js';
+import { record, pickTargets, distractors, shuffle, lookalikePairs, mastery, playableWords, units, choicesFor, unlearnedFill } from '../learn.js';
 import { guard, calm } from '../session.js';
 import { WORDS } from '../vocab.js';
 
@@ -24,7 +24,7 @@ function pickWords(p, pool, n, boost = [], opts, only = null) {
 }
 
 // ======================= Sound Detective (see a character, find its sound) =======================
-const OPTION_COLORS = ['#f6b7c4', '#9fd0a0', '#9cc8e8', '#f3cf6a'];
+const OPTION_COLORS = ['#f6b7c4', '#9fd0a0', '#9cc8e8', '#f3cf6a', '#c9b3e6', '#f2a97e'];
 export async function detective(s, { pool, boost = [], only = null, count = 5 }) {
   const p = s.p;
   const targets = pickTargets(p, pool, count, boost, only);
@@ -32,8 +32,8 @@ export async function detective(s, { pool, boost = [], only = null, count = 5 })
   for (const h of targets) {
     await calm(s, 700);
     const hear = hearOf(p, h);
-    const n = Math.min(pool.length, hear < 0.4 ? 2 : 3);
-    const options = shuffle([h, ...distractors(h, pool, n - 1, true)]);
+    // Five sounds to choose from (learned ones first, then ones not met yet).
+    const options = shuffle([h, ...choicesFor(p, h, pool, 5, { practised: hear >= 0.4 })]);
     const m = mochi('idle', 'md');
     let firstTry = true;
     await new Promise((done) => {
@@ -168,7 +168,9 @@ export async function sushi(s, { pool, boost = [], only = null, count = 3 }) {
   };
   const fillFor = (need) => {
     // every still-needed char is on the belt (at least once per half), the rest are distractors
-    const others = pool.filter((c) => !need.includes(c));
+    // few hiragana learned: ones not met yet come round on the belt too (never ordered)
+    let others = pool.filter((c) => !need.includes(c));
+    if (others.length < 4) others = [...others, ...unlearnedFill(p, [...pool, ...need], 4 - others.length)];
     const fillers = [];
     for (let i = 0; fillers.length < HALF - need.length; i++) {
       const src = others.length ? others : pool;
@@ -281,8 +283,8 @@ export async function river(s, { pool, boost = [], only = null, count = 3 }) {
       cur = h;
       v.dataset.target = h;
       const x = BANK_L + step * (i + 0.5);
-      const n = Math.min(pool.length, hearOf(p, h) < 0.35 ? 2 : 3);
-      const opts = shuffle([h, ...distractors(h, pool, n - 1, hearOf(p, h) > 0.4)]);
+      const n = 3;                     // three stones, never just two
+      const opts = shuffle([h, ...choicesFor(p, h, pool, n, { practised: hearOf(p, h) > 0.4 })]);
       const lanes = n === 2 ? shuffle([LANES[0], LANES[2]]) : shuffle(LANES);
       let firstTry = true;
       await new Promise((done) => {
@@ -340,7 +342,7 @@ export async function readmatch(s, { pool, boost = [], only = null, count = 4 })
   const words = pickWords(p, pool, count, boost, { max: 4 }, only);
   for (const w of words) {
     guard(s);
-    const others = shuffle(WORDS.filter((x) => x.emoji !== w.emoji && x.w !== w.w)).slice(0, 2);
+    const others = shuffle(WORDS.filter((x) => x.emoji !== w.emoji && x.w !== w.w)).slice(0, 3);   // four pictures to choose from
     const options = shuffle([w, ...others]);
     let misses = 0;
     const m = mochi('idle', 'md');
