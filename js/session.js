@@ -5,7 +5,7 @@ import { safeScreen } from './update.js';
 import { countAnswer, addCoins, EARN, balance } from './wardrobe.js';
 import { kobanPill } from './ui.js';
 import * as A from './audio.js';
-import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
+import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, nextUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
 import { save } from './store.js';
 import { arrivalDue, rowsLabel, unitsAt, openBooks } from './journey.js';
 import { BOOKS } from './books.js';
@@ -208,9 +208,21 @@ export function planAdventure(p) {
   ensureUnits(p);
   const arrive = arrivalDue(p);
   if (arrive) return planArrival(p, arrive);
-  const u = currentUnit(p);
+  // (A grown-up may have set the tutor's pace: then the next pair can wait, or come sooner.)
+  const next = nextUnit(p);
+  const u = next.unit;
   const rv = dailyReview(p, u ? u.chars : []);
-  if (!u) { const r = planReview(p); return rv ? { ...r, steps: [...rv, ...r.steps] } : r; }
+  if (!u) {
+    const r = planReview(p);
+    // Waiting for the tutor: a practice day, with a couple of pages from a book read before.
+    const books = openBooks(p).filter((id) => p.books && p.books[id]);
+    if (next.hold && books.length) {
+      const id = pick(books);
+      r.steps.push({ type: 'book', book: id, pages: shuffle(BOOKS[id].pages.map((_, i) => i)).slice(0, 2).sort() });
+    }
+    r.hold = !!next.hold;
+    return rv ? { ...r, steps: [...rv, ...r.steps] } : r;
+  }
   const target = unitLevel(p, u) + 1;
   const plan = planLevel(p, u, target, { warmup: !rv });       // the review replaces the warm-up
   // Now and then (Levels 2 and 3, no review that day) two pages from a book read before.

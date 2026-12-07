@@ -149,7 +149,14 @@ function townTile(p) {
 
 // What the next adventure is about: the current pair and its level, and the pairs of this row.
 function adventurePreview(p) {
-  const u = L.currentUnit(p);
+  const next = L.nextUnit(p);          // (follows the tutor's pace when a grown-up has set it)
+  const u = next.unit;
+  if (next.hold) {
+    const rvh = dailyReview(p, []);
+    return el('div', { class: 'adv-preview quest' }, cityLine(p, null),
+      rvh ? el('div', { class: 'review-note' }, '☀️ First a short review: ', el('span', { class: 'kana' }, rvh[0].chars.join(' '))) : null,
+      el('div', { class: 'quest-now' }, '🎈 Practice day: games with all the hiragana you know.'));
+  }
   if (!u) return el('div', { class: 'adv-preview' }, el('span', {}, 'Every pair is gold! Adventures now mix everything up.'));
   const lv = L.unitLevel(p, u);
   const fresh = L.newCharsForSession(p);
@@ -180,7 +187,7 @@ function cityLine(p, arrive) {
   const where = c.trip === 1 ? `Stop ${c.i + 1} of ${L.BASIC_ROWS}` : `🚄 Station ${c.i} of ${J.STATIONS.length - 1}`;
   const line = el('button', { class: 'adv-city', 'aria-label': 'Mochi’s Journey' },
     sc ? el('img', { src: sc.img, alt: '' }) : el('span', { class: 'adv-city-pic' }, c.trip === 2 ? '🚄' : '🗾'),
-    el('span', { class: 'adv-city-name' }, el('span', {}, `📍 ${arrive ? 'Just arrived in ' : 'In '}`), el('b', {}, c.stop.en),
+    el('span', { class: 'adv-city-name' }, el('span', {}, `📍 ${arrive ? 'Just arrived ' : ''}${/^Mount /.test(c.stop.en) ? (arrive ? 'at ' : 'At ') : (arrive ? 'in ' : 'In ')}`), el('b', {}, c.stop.en),
       el('span', { class: 'kana adv-city-kana' }, ...[...c.stop.kana].map((h) => el('span', { class: isIntroduced(p, h) || 'ゃゅょ'.includes(h) ? '' : 'dim' }, h)))),
     el('span', { class: 'adv-city-where' }, where));
   line.onclick = () => showJourney();
@@ -199,7 +206,7 @@ function showHome(greet = false) {
   // "▶ Adventure" with where it happens underneath (in Kyoto).
   const city = J.currentCity(p);
   const adv = el('button', { class: 'btn huge adventure' + (city ? ' with-city' : '') }, el('span', { html: icon('play') }),
-    el('span', { class: 'adv-label' }, 'Adventure', city ? el('small', { class: 'adv-in' }, `in ${city.stop.en}`) : null));
+    el('span', { class: 'adv-label' }, 'Adventure', city ? el('small', { class: 'adv-in' }, `${/^Mount /.test(city.stop.en) ? 'at' : 'in'} ${city.stop.en}`) : null));
   adv.onclick = () => runAdventure();
   const tile = (label, emoji, fn, disabled) => {
     const b = el('button', { class: 'home-tile', disabled }, el('span', { class: 'emoji' }, emoji), label);
@@ -1224,8 +1231,10 @@ function showParent() {
     return el('details', { class: 'pp' },
       el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items, on the Journey: ${(J.currentCity(p) || { stop: { en: 'trip complete' } }).stop.en} `,
         (() => { const b = el('button', { class: 'btn soft pp-progress' }, '📈 Progress'); b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showProgress(p); }; return b; })()),
-      (() => { const u = L.currentUnit(p); return u ? el('p', { class: 'small' }, `Now learning ${u.chars.join(' ')}: Level ${L.unitLevel(p, u) + 1} of 3 (${L.LEVELS[L.unitLevel(p, u) + 1].name}).`) : null; })(),
+      L.nextUnit(p).hold ? el('p', { class: 'small' }, 'No new hiragana for now: waiting for the tutor (see Tutor pace below).') :
+      (() => { const u = L.nextUnit(p).unit; return u ? el('p', { class: 'small' }, `Now learning ${u.chars.join(' ')}: Level ${L.unitLevel(p, u) + 1} of 3 (${L.LEVELS[L.unitLevel(p, u) + 1].name}).`) : null; })(),
       locked > 0 ? el('p', { class: 'small' }, `Next row (${ROW_CHARS[locked].label}) opens when every pair in the ${ROW_CHARS[locked - 1].label} row has reached Level 3.`) : null,
+      tutorPace(p),
       table,
       el('div', { class: 'row-btns' },
         holdButton('Hold to reset progress', 2500, () => { S.resetProfile(p.id); showParent(); }, 'warn'),
@@ -1254,6 +1263,20 @@ function showParent() {
     el('section', { class: 'card-sec small' }, el('h3', {}, 'Credits'),
       el('p', {}, 'Voices: VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ. Stroke data: KanjiVG © Ulrich Apel (CC BY-SA 3.0). Fonts: Klee One (Fontworks), M PLUS Rounded 1c (OFL).')),
   );
+}
+
+// Tutor pace (optional): the row the child's tutor has reached. Ahead of it, no new hiragana;
+// behind it, new pairs come a little sooner. Not set: the app keeps its own pace.
+function tutorPace(p) {
+  const sel = el('select', { class: 'limit-select' },
+    el('option', { value: '' }, 'Not set (the app’s own pace)'),
+    ...ROW_CHARS.map((r, i) => el('option', { value: String(i) }, `Up to the ${r.label} row`)));
+  sel.value = L.tutorRow(p) == null ? '' : String(L.tutorRow(p));
+  const status = el('p', { class: 'small tutor-status' });
+  const refresh = () => { const st = L.tutorStatus(p); status.textContent = st.text; status.dataset.kind = st.kind; };
+  sel.onchange = () => { if (sel.value === '') delete p.tutorRow; else p.tutorRow = +sel.value; S.save(); refresh(); };
+  refresh();
+  return el('div', { class: 'tutor-pace' }, el('div', { class: 'limit-row' }, el('b', {}, '👩‍🏫 Tutor pace'), sel), status);
 }
 
 // Daily play limit, per player: after N Adventures or N minutes Mochi says good night.
@@ -1353,7 +1376,8 @@ function showProgress(p) {
       el('div', { class: 'pg-stat' }, el('b', {}, fmtMin(weekSec)), `this week · ${week.length} day${week.length === 1 ? '' : 's'}`),
       el('div', { class: 'pg-stat' }, el('b', {}, fmtMin(allSec)), 'in total')),
     el('div', { class: 'pg-grid' },
-      el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Hiragana per row'), el('p', { class: 'small' }, 'Light: met · dark: ⭐ mastered'), rowEl),
+      el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Hiragana per row'), el('p', { class: 'small' }, 'Light: met · dark: ⭐ mastered'), rowEl,
+        L.tutorRow(p) != null ? el('p', { class: 'small tutor-status', 'data-kind': L.tutorStatus(p).kind }, '👩‍🏫 ', L.tutorStatus(p).text) : null),
       el('div', { class: 'pg-col' },
         el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Needs practice'), weakEl, mixEl ? el('p', { class: 'small' }, 'Most mixed-up pairs:') : null, mixEl, el('div', { class: 'center' }, practise)),
         el('section', { class: 'card-sec pg-sec' }, el('h3', {}, 'Last two weeks'), bars,

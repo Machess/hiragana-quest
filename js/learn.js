@@ -227,15 +227,49 @@ export function levelUp(p, u) {
 export const basicDone = (p) => ROW_CHARS.slice(0, BASIC_ROWS).every((r, ri) => rowComplete(p, ri));
 // The next row opens when every pair in the row before has reached Level 3 (gold).
 export function rowUnlocked(p, rowIndex) {
-  return rowIndex === 0 || rowComplete(p, rowIndex - 1);
+  // (a row also counts as open once any of it has been met, e.g. when catching up with a tutor)
+  return rowIndex === 0 || rowComplete(p, rowIndex - 1) || ROW_CHARS[rowIndex].chars.some((h) => isIntroduced(p, h));
 }
 export function rowComplete(p, rowIndex) {
   return rowUnits(rowIndex).every((u) => unitLevel(p, u) >= 3);
 }
 
+// ---------------- Tutor pace (set by a grown-up, optional) ----------------
+// p.tutorRow: the row the child's tutor has reached (index into ROW_CHARS), or nothing.
+// Not set: the app keeps its own pace. Set:
+//   · ahead of the tutor → no new hiragana past that row (Adventures practise what is known)
+//   · behind the tutor   → catching up: the next pair starts at Level 2 instead of Level 3
+//     (the Level 3s come afterwards, once the child has caught up)
+const lastRow = (u) => Math.max(...u.rows);
+export const tutorRow = (p) => (Number.isInteger(p.tutorRow) ? p.tutorRow : null);
+// What the next Adventure works on: { unit } normally, { unit: null, hold: true } when waiting
+// for the tutor, { unit, catchup: true } when catching up.
+export function nextUnit(p) {
+  const first = currentUnit(p);
+  const t = tutorRow(p);
+  if (t == null || !first) return { unit: first };
+  if (lastRow(first) > t && unitLevel(p, first) === 0 && !first.chars.some((h) => isIntroduced(p, h))) return { unit: null, hold: true };
+  if (unitLevel(p, first) >= 2) {
+    const behind = UNITS.find((u) => unitLevel(p, u) < 2);
+    if (behind && behind !== first && lastRow(behind) <= t) return { unit: behind, catchup: true };
+  }
+  return { unit: first };
+}
+// For the grown-ups: how the child is doing against the tutor's pace.
+export function tutorStatus(p) {
+  const t = tutorRow(p);
+  if (t == null) return { kind: 'off', text: 'Not set: the app keeps its own pace.' };
+  const n = nextUnit(p);
+  const label = ROW_CHARS[t].label;
+  if (n.hold) return { kind: 'hold', text: `Waiting for the tutor: everything up to the ${label} row is learned. New hiragana start again when you move this on. Until then Adventures practise what is known.` };
+  const toGo = UNITS.filter((u) => lastRow(u) <= t && unitLevel(p, u) < 2).length;
+  if (n.catchup || toGo > 1) return { kind: 'catchup', text: `Catching up with the tutor: ${toGo} ${toGo === 1 ? 'pair' : 'pairs'} to go up to the ${label} row (new pairs start at Level 2).` };
+  return { kind: 'on', text: `On course with the tutor (up to the ${label} row).` };
+}
+
 // New characters for the next adventure: the current pair, if it hasn't been met yet.
 export function newCharsForSession(p) {
-  const u = currentUnit(p);
+  const u = nextUnit(p).unit;
   return u ? u.chars.filter((h) => !isIntroduced(p, h)) : [];
 }
 // Characters to bring back for review: the weakest and longest-unseen first.
