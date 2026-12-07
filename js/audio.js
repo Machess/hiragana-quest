@@ -6,6 +6,8 @@ import { LINES } from './lines.js';
 
 let ctx = null;
 let master = null;
+let voiceBus = null;   // Mochi's voice, words and sounds (grown-ups' "Mochi's voice" volume)
+let sfxBus = null;     // chimes, pops and stamps ("Sound effects" volume)
 const buffers = new Map();
 const loading = new Map();
 let current = null; // currently playing speech source
@@ -23,8 +25,13 @@ function ac() {
     limiter.attack.value = 0.002;
     limiter.release.value = 0.1;
     master.connect(limiter).connect(ctx.destination);
+    voiceBus = ctx.createGain(); voiceBus.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.connect(master);
   }
-  master.gain.value = settings().volume;
+  const st = settings();
+  master.gain.value = st.volume;
+  voiceBus.gain.value = st.voiceVol ?? 1;
+  sfxBus.gain.value = st.sfxVol ?? 1;
   return ctx;
 }
 
@@ -63,11 +70,58 @@ let queue = [];                // pending { url, gap, resolve }
 let playing = false;
 let lastEnd = 0;
 
+// ---- Slower speech (grown-ups' setting) ----
+// Speech is stretched in time without changing Mochi's pitch (WSOLA: overlapping pieces of the
+// clip are laid further apart, each nudged to where it lines up best with the one before).
+// Single hiragana sounds are left as they are: they are already slow and tuned by hand.
+export const RATES = { normal: 1, slow: 0.88, slower: 0.78 };
+const stretched = new Map();
+function stretch(buf, rate) {
+  const sr = buf.sampleRate, len = buf.length;
+  const N = Math.round(sr * 0.03) & ~1, Hs = N / 2, Ha = Hs * rate, tol = Math.round(sr * 0.008);
+  const outLen = Math.ceil(len / rate) + N;
+  const out = ctx.createBuffer(buf.numberOfChannels, outLen, sr);
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+  const x = buf.getChannelData(0);
+  // Where each piece is taken from (worked out on the first channel, used for all).
+  const pos = [0];
+  for (let k = 1; ; k++) {
+    const nominal = Math.round(k * Ha);
+    if (nominal + N + tol >= len) break;
+    const natural = pos[k - 1] + Hs;            // what would naturally follow the last piece
+    let best = nominal, bestC = -Infinity;
+    for (let d = -tol; d <= tol; d += 2) {
+      const p = nominal + d;
+      if (p < 0 || p + N >= len || natural + N >= len) continue;
+      let c = 0;
+      for (let i = 0; i < N; i += 3) c += x[natural + i] * x[p + i];
+      if (c > bestC) { bestC = c; best = p; }
+    }
+    pos.push(best);
+  }
+  const norm = new Float32Array(outLen);
+  pos.forEach((_, k) => { for (let i = 0; i < N; i++) norm[k * Hs + i] += win[i]; });
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const xin = buf.getChannelData(ch), y = out.getChannelData(ch);
+    pos.forEach((p, k) => { const o = k * Hs; for (let i = 0; i < N && p + i < len; i++) y[o + i] += xin[p + i] * win[i]; });
+    for (let i = 0; i < outLen; i++) if (norm[i] > 0.05) y[i] /= norm[i];
+  }
+  return out;
+}
+function slowed(buf, url) {
+  const rate = RATES[settings().speechRate] || 1;
+  if (rate >= 1 || !buf || (url && url.startsWith('audio/kana/'))) return buf;
+  const key = url + '@' + rate;
+  if (!stretched.has(key)) stretched.set(key, stretch(buf, rate));
+  return stretched.get(key);
+}
+
 function startClip(buf) {
   const c = ac();
   const src = c.createBufferSource();
   src.buffer = buf;
-  src.connect(master);
+  src.connect(voiceBus);
   src.start();
   current = src;
   return new Promise((res) => { src.onended = () => { if (current === src) current = null; res(); }; });
@@ -88,7 +142,7 @@ async function pump() {
       if (item.cancelled) break;
       if (i > 0) await new Promise((r) => setTimeout(r, item.between ?? ECHO_GAP));   // a breath between clips (e.g. before the English)
       if (item.cancelled) break;
-      if (bufs[i]) await startClip(bufs[i]);
+      if (bufs[i]) await startClip(slowed(bufs[i], urls[i]));
     }
     lastEnd = performance.now();
     item.resolve();
@@ -170,7 +224,7 @@ function tone(freq, start, dur, gain, type = 'sine') {
   g.gain.setValueAtTime(0, start);
   g.gain.linearRampToValueAtTime(gain, start + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  o.connect(g).connect(master);
+  o.connect(g).connect(sfxBus);
   o.start(start);
   o.stop(start + dur + 0.05);
 }
@@ -194,7 +248,7 @@ export function pop() {
   o.frequency.exponentialRampToValueAtTime(900, t + 0.08);
   g.gain.setValueAtTime(0.1, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  o.connect(g).connect(master);
+  o.connect(g).connect(sfxBus);
   o.start(t); o.stop(t + 0.15);
 }
 // Gentle wooden "tok" used for a miss. Quiet and neutral.
@@ -222,7 +276,7 @@ export function stampThunk() {
   const f = c.createBiquadFilter();
   f.type = 'lowpass'; f.frequency.value = 400;
   const g = c.createGain(); g.gain.value = 0.5;
-  s.connect(f).connect(g).connect(master);
+  s.connect(f).connect(g).connect(sfxBus);
   s.start(t);
   tone(110, t, 0.2, 0.15);
 }
@@ -236,5 +290,5 @@ export function splash() {
   const s = c.createBufferSource(); s.buffer = b;
   const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.8;
   const g = c.createGain(); g.gain.value = 0.18;
-  s.connect(f).connect(g).connect(master); s.start(t);
+  s.connect(f).connect(g).connect(sfxBus); s.start(t);
 }

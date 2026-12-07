@@ -255,8 +255,8 @@ export function showJourney(ctx0, { trip = null, travel = null, ticket = false }
   const back = ctx.backBtn(() => { done(); ctx.onBack(); });
   if (travel) back.style.visibility = 'hidden';
   // Once the second trip has started, a switch shows either trip.
-  const tabs = !travel && pos.trip === 2 ? el('div', { class: 'jr-tabs' }, ...[1, 2].map((t) => {
-    const b = el('button', { class: `btn soft jr-tab ${t === trip ? 'on' : ''}` }, t === 1 ? '🗾 Trip 1' : '🚄 Trip 2');
+  const tabs = !travel && pos.trip === 2 ? el('div', { class: 'tabs jr-tabs' }, ...[1, 2].map((t) => {
+    const b = el('button', { class: `tab jr-tab ${t === trip ? 'on' : ''}` }, t === 1 ? '🗾 Trip 1' : '🚄 Trip 2');
     b.onclick = () => { if (t !== trip) { A.tok(); showJourney(ctx0, { trip: t }); } };
     return b;
   })) : null;

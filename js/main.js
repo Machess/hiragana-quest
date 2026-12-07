@@ -608,8 +608,8 @@ const CHART_SETS = [['basic', 'あいう'], ['marks', 'が ぱ っ'], ['yoon', '
 const marksOpen = (p) => S.settings().openAll || L.basicDone(p) || introduced(p).some((h) => !L.BASIC.has(h));
 function chartTabs(p, cur, onPick) {
   if (!marksOpen(p)) return null;
-  return el('div', { class: 'chart-tabs' }, ...CHART_SETS.map(([id, label]) => {
-    const b = el('button', { class: 'chart-tab kana' + (id === cur ? ' on' : '') }, label);
+  return el('div', { class: 'tabs chart-tabs' }, ...CHART_SETS.map(([id, label]) => {
+    const b = el('button', { class: 'tab chart-tab kana' + (id === cur ? ' on' : '') }, label);
     b.onclick = () => onPick(id);
     return b;
   }));
@@ -914,7 +914,7 @@ function showDressingRoom(startCat = 'color', startId, back = () => showHome()) 
   const stageMochi = mochi('happy', 'xl', W.lookOf(p));
   const nameRow = el('div', { class: 'dr-name' });
   const actions = el('div', { class: 'dr-actions' });
-  const tabs = el('div', { class: 'dr-tabs' });
+  const tabs = el('div', { class: 'tabs dr-tabs' });
   const grid = el('div', { class: 'dr-grid' });
   const purse = kobanPill(W.balance(p), 'big');
   // Plain Mochi: everything off in one tap; all bought things stay in the wardrobe.
@@ -1022,7 +1022,7 @@ function showDressingRoom(startCat = 'color', startId, back = () => showHome()) 
   function render() {
     purse.querySelector('b').textContent = W.balance(p);
     tabs.replaceChildren(...W.CATS.map((c) => {
-      const t = el('button', { class: `dr-tab ${c.id === cat ? 'on' : ''}` }, el('span', { class: 'emoji' }, c.icon), c.name);
+      const t = el('button', { class: `tab dr-tab ${c.id === cat ? 'on' : ''}` }, el('span', { class: 'emoji' }, c.icon), c.name);
       t.onclick = () => { cat = c.id; selected = W.lookOf(p)[cat] || null; render(); };
       return t;
     }));
@@ -1094,8 +1094,8 @@ function showGallery() {
 // Collections: trophies, stamps, the stamp rally, the gallery and the picture books, as tabs.
 const COLL = [['trophies', '🏆 Trophies'], ['stamps', '🔴 Stamps'], ['rally', '🗾 Rally'], ['gallery', '🖼️ Gallery'], ['books', '📚 Books']];
 function collTabs(active) {
-  return el('div', { class: 'jr-tabs coll-tabs' }, ...COLL.map(([id, label]) => {
-    const b = el('button', { class: `btn soft jr-tab ${active === id ? 'on' : ''}` }, label);
+  return el('div', { class: 'tabs coll-tabs' }, ...COLL.map(([id, label]) => {
+    const b = el('button', { class: `tab ${active === id ? 'on' : ''}` }, label);
     b.onclick = () => { if (active !== id) { A.tok(); showCollections(id); } };
     return b;
   }));
@@ -1188,6 +1188,22 @@ function showParent() {
   const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st.volume });
   vol.oninput = () => S.setSetting('volume', +vol.value);
   vol.onchange = () => A.tapKana('あ');
+  // Separate volumes for Mochi's voice and for sound effects, and how fast Mochi talks.
+  const slider = (key, onDone) => {
+    const r = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st[key] ?? 1 });
+    r.oninput = () => S.setSetting(key, +r.value);
+    r.onchange = onDone;
+    return r;
+  };
+  const voiceVol = slider('voiceVol', () => A.say('sugoi', { interrupt: true }));
+  const sfxVol = slider('sfxVol', () => A.chime(1));
+  const speed = el('div', { class: 'echo-set' }, el('div', { class: 'echo-title' }, 'How fast Mochi talks'),
+    ...[['normal', 'Normal'], ['slow', 'A bit slower'], ['slower', 'Slower']].map(([v, label]) => {
+      const r = el('input', { type: 'radio', name: 'speechRate', value: v });
+      r.checked = (st.speechRate || 'normal') === v;
+      r.onchange = () => { S.setSetting('speechRate', v); A.say('fukushuu', { interrupt: true }); };
+      return el('label', { class: 'toggle' }, r, label);
+    }));
   const toggle = (key, label) => {
     const c = el('input', { type: 'checkbox' });
     c.checked = !!st[key];
@@ -1218,7 +1234,10 @@ function showParent() {
   screen('parent',
     el('div', { class: 'topline' }, backBtn(showProfiles), el('h2', {}, 'Grown-ups')),
     el('section', { class: 'card-sec' }, el('h3', {}, 'Settings'),
-      el('label', { class: 'slider' }, 'Volume', vol),
+      el('label', { class: 'slider' }, 'Volume (everything)', vol),
+      el('label', { class: 'slider' }, 'Mochi’s voice', voiceVol),
+      el('label', { class: 'slider' }, 'Sound effects', sfxVol),
+      speed,
       echoSetting(st),
       toggle('romaji', 'Show romaji hints to kids'),
       toggle('townFirst', 'Mochi’s Town opens only after that day’s Adventure'),

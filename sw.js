@@ -6,7 +6,7 @@
 //   hand out an old copy of a changed file.
 // - All or nothing: if any file fails, the update is dropped and the current version stays.
 // - A new version waits until the app says it's a calm moment (message 'apply').
-const VERSION = 'hq-81b724b74b';
+const VERSION = 'hq-cb8eac9530';
 const FILES = {
  "./": "1fbbe6265939",
  "audio/books/fuji-0.mp3": "b38861868c8e",
@@ -781,7 +781,7 @@ const FILES = {
  "audio/words/ze.mp3": "96aa8f50b6f8",
  "audio/words/zo.mp3": "f89d7848ca0a",
  "audio/words/zu.mp3": "e4fb9ac9a62c",
- "css/style.css": "068caaf848a3",
+ "css/style.css": "6c3f6c77311e",
  "fonts/klee.woff2": "a3e181060646",
  "fonts/mplus-rounded-bold.woff2": "5bb02bc6ce94",
  "fonts/mplus-rounded-medium.woff2": "1645758cff4d",
@@ -806,7 +806,7 @@ const FILES = {
  "img/paintings/river.webp": "b1179c4b5774",
  "img/paintings/snow.webp": "d3d0e69bde65",
  "index.html": "1fbbe6265939",
- "js/audio.js": "d0115dc1b7f9",
+ "js/audio.js": "06ce7e8a759f",
  "js/bedtime.js": "756bb7c67b6d",
  "js/books.js": "827f891ef02b",
  "js/data.js": "fe2dff79c151",
@@ -817,10 +817,10 @@ const FILES = {
  "js/games/more.js": "1277d475b512",
  "js/games/scenes.js": "9a9278c78ea9",
  "js/games/tsu.js": "7b67ff54ff6f",
- "js/journey.js": "6ea387a3e78d",
+ "js/journey.js": "e1702dfb6e79",
  "js/learn.js": "4e2dcab91e41",
  "js/lines.js": "333fbb06d3bb",
- "js/main.js": "a6b5a6d057a8",
+ "js/main.js": "57b869569f74",
  "js/reader.js": "ee68bb3fe57c",
  "js/room.js": "172b8d5dac57",
  "js/session.js": "b184b54f5ed5",
@@ -835,7 +835,7 @@ const FILES = {
  "js/vocab.js": "97fa0c847a32",
  "js/wardrobe.js": "e21cae5d6e56",
  "manifest.webmanifest": "749296ead23e",
- "version.json": "0255361d9471"
+ "version.json": "11a9040c0b81"
 };
 const META = 'hq-meta.json';
 
