@@ -1,169 +1,164 @@
 # Hiragana Quest — ひらがな クエスト
 
-A calm, audio-first hiragana learning game for kids aged 6–12, built as an offline Progressive Web App (PWA).
+A calm, audio-first hiragana learning game for kids aged 6–12. It runs as an offline Progressive Web App (PWA) and as an Android app (APK) that updates itself.
 Plain HTML/CSS/JavaScript modules, no build step, no frameworks.
 
-## What's in this version
+## What's in the app
 
-- **Profiles:** one per child, each with an animal avatar and its own progress, trophies and stamp card. Settings and deleting a player sit behind a "hold for 2–3 seconds" grown-up gate.
-- **Home:** **Adventure** (shows what's coming: "New: か き · Practice: あ い"), **Dojo**, **My Hiragana**, **Trophies**, **Stamps**.
-- **Adventure (8–10 min):** each character gets the practice its path step needs. Afterwards: "Steps you climbed today", trophies, then a hanko stamp.
-- **Dojo (道場):** pick any hiragana on the chart (one, several, a whole row by tapping its column letter, "My tricky ones" or "Everything I know"), then a game or **Mixed**. The game list only enables games that work with the selection. Afterwards: **Again** or **Back**.
-- **My Hiragana:** the 50-sound chart as a collection. Each cell shows its path progress (⭐ when mastered). Tapping one opens its **character card**: stroke animation, sound, picture word, trophy, the path with progress dots, and **Practise あ** (a 2-minute mix for just that character).
+- **Players:** one profile per child, each with an animal avatar, its own Mochi, progress, koban and stamp card. Grown-up settings sit behind a "hold for 2–3 seconds" gate.
+- **Adventure:** the main button shows where Mochi is ("Adventure in Kyoto"). An Adventure takes about 8–10 minutes. It plans the practice each hiragana needs, ends with what was climbed today, and gives a hanko stamp.
+- **Mochi's Journey (たび):** the Adventure happens on a trip across Japan.
+  - **Trip 1:** each basic row is learned in its own city: あ in Tokyo, か at Mt Fuji, then Shirakawa-go, Kyoto, Nara, Himeji, Miyajima, Nagasaki, Okinawa and Hokkaido.
+  - **Trip 2:** a bullet-train trip (Nagoya → Hakata) for the ゛ ゜ rows, little っ and combined sounds.
+  - Mochi travels on when a row turns gold. The first Adventure in a new city is an **arrival day**, and every city has a stamp for the stamp rally.
+- **Dojo (道場):** pick any hiragana (one, a row, "My tricky ones", "Everything I know"), then a game or **Mixed**.
+- **My Hiragana:** the chart as a collection. Each character card has its stroke animation, sound, picture word, level and **Practise** button.
+- **Collections:** trophies, row lanterns, stamps and the picture books.
+- **Picture books (えほん):** 16 little books, one per city, 4 pages each. Each one uses only hiragana learned before arriving there, so the child can really read it. The picture appears after the child has tried, then Mochi reads it aloud.
+- **Hidden hiragana (かくれんぼ):** find hiragana hidden in 16 Japanese-style paintings, with look-alikes as decoys.
+- **Mochi's Dressing Room and Mochi's Room (へや):** spend koban on looks for Mochi and furniture for the room.
+- **Mochi's Town (もちの まち):** vocabulary topics (Family, Directions) after all 46 basic hiragana are gold.
 
-## The path (how learning progresses)
+## How learning progresses
 
 Every hiragana walks its own path:
 
 **👀 Meet → ✍️ Trace → 🖍️ Copy → 👂 Hear it → 🔍 Read it → ✏️ Write it → 🍣 Use it → ⭐ Master**
 
-| Step | Passed when | Practised in |
+Hiragana are learned **two at a time** (あい, うえ, お…), **one row at a time**. Each pair climbs levels:
+
+| Level | Medal | Means |
 |---|---|---|
-| Meet | Seen, heard and traced twice | Meet |
-| Trace | 3 clean traces over the guide | Write it (trace mode) |
-| Copy | 2 good freehand copies with the model beside the pad | Write it (copy mode) |
-| Hear it | 5 right first try | Listen & Pick, Goldfish, Karuta, Memory, Stepping Stones, Sushi Train |
-| Read it | 5 right first try | Sound Detective, Spot the Different One, Read & Match |
-| Write it | 3 good ones from memory | Picture Write, Dictation, Write it (memory mode) |
-| Use it | 4 words built or read with it | Sushi Train, Stepping Stones, Read & Match |
-| ⭐ Master | Right first try on 3 separate days | Anything |
+| 1 | Bronze | Meet & Write (past Trace and Copy) |
+| 2 | Silver | Hear & Read (past Hear it and Read it) |
+| 3 | Gold | Use & Mix (past Write it and Use it) |
+
+**Rows first.**
+- Each pair goes up to Level 2 with a short level check.
+- When the whole row is at Level 2, a **row day** brings it to gold in one go: a row challenge where up to 2 slips are fine (1 slip for rows with fewer than 4 hiragana).
+- The row's lantern shows its stage: bronze, silver or gold. A gold row means the next trip leg.
 
 Why this order:
-- Tracing is a short bridge only. Forming letters by hand (copying) builds letter recognition; tracing alone doesn't (James & Engelhardt, 2012).
-- Recognition by sound, then by sight, comes before writing from memory, because recall is harder than recognition. Quizzing with a prompt and instant feedback works for young children once the basics are in.
-- ⭐ needs separate days, because spaced practice is what makes it stick.
+- Tracing is a short bridge only. Forming letters by hand (copying) builds recognition, and tracing alone doesn't (James & Engelhardt, 2012).
+- Recognition by sound, then by sight, comes before writing from memory, because recall is harder.
+- ⭐ needs right answers on separate days, because spaced practice is what makes it stick.
 
 **Rules**
-- First-try answers are **banked** per skill. Practice done "early" counts as soon as a character reaches that step, so children can climb several stones at once. The order of the path is always kept.
-- Wrong answers never take progress away.
-- New characters arrive 1–2 at a time, only while at most 3 known characters are still before 👂 Hear it.
-- The **next row opens** when every character in the row before has passed 👂 Hear it.
-- **Trophies:** bronze = passed Copy, silver = passed Read it, gold = the whole row passed Use it. A lit lantern marks each finished row. Earned trophies are never taken away.
+- Wrong answers never take progress away, and earned trophies are never taken away.
+- Choices are never between just 2: there are always at least 5. Spare options are filled with known hiragana first, then ones not met yet (no look-alikes for a brand-new character), so children start seeing what's coming.
 - Older saves are placed on the path automatically.
-- A grown-up setting **Open all hiragana in the Dojo** lets kids who already know some practise any character. Unmet ones get a Meet first.
+
+## Grown-ups settings (per player)
+
+- **Tutor pace (optional):** set the row the child's tutor has reached. The app then won't start a row past it; instead, Adventures practise what is known. If the child is behind, the next pair starts sooner. Leave it unset and the app keeps its own pace. Children never see this.
+- **Daily play:** no limit, 1–3 Adventures a day, or 15–60 minutes a day. When the limit is reached, Mochi gets sleepy and says good night, but a running game always finishes first. **+1 Adventure / +15 minutes today** gives a little extra.
+- **Sound:** how fast Mochi talks (slower speech is time-stretched, so the pitch stays the same), plus volume sliders.
+- **Open all hiragana in the Dojo:** for kids who already know some.
+- **Backup:** save or restore all progress as a file.
 
 ## Games
-- **Meet:** animated stroke order, the sound and a picture word, then two traces.
-- **Write it:** one pad, three ways (trace over a guide / copy with the model beside it / from memory). It checks stroke shape, start point, direction and order. Bulb = show me, undo for memory mode.
-- **Listen & Pick**, **Goldfish Scoop (金魚すくい)**, **Memory Match**, **Karuta (かるた)** (solo vs Mochi or two players facing each other).
-- **Sound Detective** (see → pick the sound) and **Spot the Different One** (find the look-alike in a grid).
-- **Picture Write** (🐜 ?り → write あ) and **Dictation** (hear a sound, write it, no picture).
-- **Read & Match** (read a word with no sound, tap its picture), **Sushi Train (回転寿司)** and **Stepping Stones (川渡り)**.
-- **Word bank** (`js/vocab.js`, audio in `audio/vocab/`): 80 words using only the 46 basic hiragana. Word games only use words made entirely of characters the child knows.
 
-## Mochi's Dressing Room and koban (こばん)
-Children earn **koban** (old Japanese gold coins) by learning, then spend them on anything they like for Mochi. There are no random boxes, nothing to buy with real money, and nothing that expires. Trying things on is always free.
+- **Meet**, then **Write it**: one pad, three ways (trace / copy / from memory). It checks stroke shape, start point, direction and order.
+- **Listen & Pick**, **Goldfish Scoop (金魚すくい)**, **Memory Match**, **Karuta (かるた)**: solo vs Mochi, or two players.
+- **Sound Detective**, **Spot the Different One**, **Picture Write**, **Dictation**.
+- **Read & Match**, **Sushi Train (回転寿司)**, **Stepping Stones (川渡り)**, **Little っ (ちいさい つ)**.
+- **Level check / row challenge:** a short, calm quiz.
+- **Hidden hiragana:** in the paintings (see above).
+- **Word bank** (`js/vocab.js`): word games only use words made entirely of hiragana the child knows.
 
-| Earn | Koban |
-|---|---|
-| Every 5 right-first-try answers (adventures and Dojo) | 1 |
-| Finishing an adventure | 3 |
-| A character climbs a stone on its path | 1 |
-| A character reaches ⭐ | 5 |
-| A whole row turns gold | 10 |
+## Koban (こばん)
 
-A koban counter sits in every game's top bar and gives a small bump and a soft clink when a coin is earned. The stamp screen shows what was earned that day.
-
-**The shop** has 29 items, priced 20–90. A perfect player earns about 10 koban per adventure, so a typical item takes 4–6 adventures of saving.
-- **Colours**, named after Japanese sweets: さくらもち, くさもち, きなこ, あずき, ごま, ゆず.
-- **Hats:** はちまき, a sakura hairpin, a flower crown, a straw hat, a knitted hat, a fox mask, a detective hat, a paper samurai helmet.
-- **Items to hold:** おにぎり, a paper fan, a brush, an umbrella, a paper lantern.
-- **Reactions** (what Mochi does when the child gets it right): big jump, wobble, spin, bow, wink, sparkly eyes.
-- **Celebrations** (what falls from the sky): stars, snow, maple leaves, paper cranes.
-
-**How the shop works**
-- Item names are written in hiragana. Characters the child hasn't met yet are dimmed, and the speaker button reads the name aloud.
-- **Save for this** sets a goal, shown with a progress bar on the home screen.
-- Each child has their own Mochi, which wears its look everywhere: home, games, the players screen and the Karuta opponent.
-- Prices and earning rates are one line each in `js/wardrobe.js`.
+Children earn koban (old gold coins) by learning: for right-first-try answers, finished Adventures, climbing steps, ⭐ and gold rows. They spend them on Mochi's looks and room. Things to know:
+- Nothing is random, nothing costs real money and nothing expires.
+- Trying things on is always free.
+- Item names are written in hiragana. Characters not met yet are dimmed, and a speaker button reads the name aloud.
+- Prices and earning rates are in `js/wardrobe.js` and `js/room.js`.
 
 ## Calm by design
-- **Speech never overlaps or rushes.** Every clip waits for the one before it, plus a natural pause (about 0.65 s). Meet goes "あたらしい ひらがなだよ!" … あ … あり with longer pauses. Taps on a speaker button answer immediately.
-- **Celebrations:** a soft chime for a right answer. Every 5 in a row, a lantern lights, a few petals fall and Mochi hops. A character climbing a stone gets a small "あ → 🔍 Read it" moment. No buzzers, no lives, no "streak lost".
 
-## Built for the 10" Lenovo tablet
+- **Speech never overlaps or rushes.** Each clip waits for the one before it, plus a natural pause.
+- **Soft feedback.** A gentle chime for right answers, and small moments for steps and stages. No buzzers, no lives, no "streak lost".
+- **Natural stopping point.** "Done for today" ends a session gently.
 
-- **Fixed 1280 × 800 landscape design (16:10)**, scaled evenly to the screen. On the tablet's 1920 × 1200 display everything is drawn at 1.5×. Other screen shapes get soft paper-coloured bars at the sides. In portrait, a "turn the tablet sideways" prompt appears.
-- **Size rules:** touch targets are at least 56 px and kids' text is at least 18 px (body text 22 px), both at design size.
-- **Smooth on mid-range tablet GPUs:** only `transform` and `opacity` are animated. There's no blur, no filter and no animated shadows. Memory cards flip in 2D instead of 3D. Tested at 60 fps with the CPU slowed 4×.
-- **Touch:** very large touch contacts (a resting palm) are ignored while tracing, and a stylus works too. Long-press menus and text selection are off. The screen stays awake during play.
+## Built for a 10" tablet
 
-## Updates (GitHub Pages)
+- **Fixed 1280 × 800 landscape design (16:10)**, scaled evenly to any screen. In portrait, the app asks for the tablet to be turned sideways.
+- **Readable and easy to tap:** touch targets are at least 56 px and kids' text at least 18 px.
+- **Smooth on mid-range tablets:** only `transform` and `opacity` are animated.
+- **Touch:** palm rejection while tracing, and stylus support.
 
-The installed app keeps itself up to date from GitHub Pages:
-- **Every start:** it asks Pages for the newest version. If there is one, Mochi shows "Getting new things…" with the release note while only the **changed** files download. Then the app restarts into the new version before the child begins, and shows "✨ New: …" once. Already up to date: the check takes a fraction of a second. No internet: it starts with the version it has.
-- **Already open** (Android keeps installed apps in memory): it checks again when the app comes back to the front, if the last check was over 30 minutes ago. A new version installs only on the players or home screen, **never in the middle of a game**.
-- **Safe:** every file has a fingerprint, and downloads skip all caches, so a stale copy can't sneak in. An update is all or nothing: if any file fails, it's dropped and the current version keeps running. Progress (stored on the device) is never touched.
-- **Grown-ups screen:** shows the version, build date and release note, plus a **Check for updates** button.
-- GitHub Pages can serve files up to ~10 minutes old after a push, so a new version reaches the tablet within about 10 minutes.
+## Android app and updates
+
+The APK is a small WebView app (`android/`) that serves the web files from inside the app at `https://appassets.androidplatform.net`. The JS bridge is `window.HQAndroid` (version, update check, saving backups).
+
+**Building:**
+- GitHub Actions (`.github/workflows/apk.yml`) builds a signed APK on every push to `main`.
+- It copies the web app into the APK's assets, leaving out `android`, `.github`, `tools` and `tests`.
+- The version code is 100 + the run number.
+- The release is published as `apk-<versionCode>`, and the 5 newest are kept.
+- Signing uses the repository secrets `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASSWORD`. **Never commit the keystore.**
+
+**Updating:**
+- On start, the app checks the latest GitHub release. If there's a newer one, it downloads the APK and hands it to Android's installer.
+- Progress is stored on the device and is kept across updates.
+
+**The PWA** (GitHub Pages) updates itself through the service worker:
+- On start, only changed files are downloaded.
+- An update never applies in the middle of a game.
+- An update is all or nothing: if any file fails, the current version keeps running.
 
 **Releasing a new version**
-1. Write a one-line note in `tools/release-notes.txt` (shown to the child as "New: …").
-2. Run `python3 tools/build.py`. It writes `sw.js` (file list + fingerprints) and `version.json`. Run it after **every** change, otherwise devices won't see the update.
-3. Commit and push to `main`. Pages publishes it, and tablets pick it up on their next start.
-
-Everything pushed to `main` reaches the tablets. If you'd rather test first, publish Pages from a separate `release` branch and merge into it when ready.
+1. Write a one-line note in `tools/release-notes.txt` (shown as "New: …").
+2. Run `python3 tools/build.py`. It writes `sw.js` (file list + fingerprints) and `version.json`. Run it after **every** change.
+3. Commit and push to `main`. The PWA updates from Pages, and a new APK release appears a few minutes later.
 
 ## Run it locally
 
-Service workers and ES modules need a web server (opening `index.html` as a file won't work):
-
 ```bash
-cd hiragana-quest
-python3 -m http.server 8080
-# open http://localhost:8080 (or http://<your-computer-ip>:8080 from the tablet on the same Wi-Fi)
+python3 -m http.server 8080    # in the repo root, then open http://localhost:8080
 ```
 
-Note: installing as an app and offline mode need **https** or **localhost**. For testing on the tablet over plain http, use the published link, or use Chrome's `chrome://flags/#unsafely-treat-insecure-origin-as-secure`.
+Service workers and ES modules need a web server, so opening `index.html` as a file won't work.
 
-## Turning it into an APK for the Lenovo tablet
+## Tests
 
-**Option A: Capacitor (recommended, works fully offline, no hosting)**
-
-```bash
-npm init -y
-npm i @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "Hiragana Quest" com.yourname.hiraganaquest --web-dir=www
-mkdir www && cp -r index.html manifest.webmanifest sw.js css js audio fonts icons www/
-npx cap add android
-npx cap open android      # build the APK in Android Studio (Build → Build APK)
-```
-
-Capacitor serves the files from `https://localhost`, so modules and audio work as-is. Lock orientation in `android/app/src/main/AndroidManifest.xml` if you want landscape only.
-
-**Option B: Bubblewrap / TWA.** Host the folder on any https host (GitHub Pages, Netlify), then run `npx @bubblewrap/cli init --manifest https://your-host/manifest.webmanifest`.
+`tests/` holds Playwright bots that play through Adventures and check each feature. See `tests/README.md`.
 
 ## Project layout
 
 ```
-index.html, manifest.webmanifest, sw.js   PWA shell + offline cache + updates (sw.js is generated)
-version.json                              current version, build date, release note (generated)
-css/style.css                             all styling (washi paper / indigo / vermilion theme)
-js/main.js        screens: profiles, home, adventure runner, chart, character card, Dojo, trophies, stamps, parent area
-js/session.js     game shell, streaks, step-up moments, adventure planner (by path step)
-js/learn.js       the path model (steps, banked answers, ⭐ days), unlocks, trophies, look-alike distractors
-js/trace.js       tracing engine (KanjiVG stroke templates, checking, demos)
-js/audio.js       Web Audio speech queue (calm pacing) + soft synthesized chimes
-js/update.js      start-up update check, Mochi's update screen, apply only on calm screens
-js/wardrobe.js    koban earning, the shop catalogue and prices, Mochi's colours, hats and held items (SVG layers)
-js/ui.js          helpers, Mochi mascot SVG, trophy/lantern SVGs, petals, grown-up gate
-js/games/core.js  Meet, the writing pad (trace/copy/memory), Listen & Pick, Picture Write, Dictation
-js/games/extra.js Goldfish Scoop, Memory Match, Karuta
-js/games/more.js  Sound Detective, Spot the Different One, Sushi Train, Stepping Stones, Read & Match
-js/vocab.js       80-word bank (generated)
-js/data.js        46 kana, picture words, rows, stroke paths (generated)
-audio/kana|words|voice/   pre-generated Japanese speech (mp3)
-fonts/            Klee One (textbook-style kana), M PLUS Rounded 1c (UI) — subsetted woff2
+index.html, manifest.webmanifest, sw.js   PWA shell, offline cache, updates (sw.js is generated)
+version.json                              version, build date, release note (generated)
+css/style.css                             all styling
+js/main.js        screens: players, home, adventure runner, chart, character card, Dojo, collections, grown-ups
+js/session.js     game shell, streaks, step-up moments, adventure planner
+js/learn.js       the path, pairs and levels, row stages, tutor pace, choices, trophies
+js/journey.js     Mochi's Journey: cities, trips, map, tickets, stamps, which book/painting opens where
+js/books.js, js/reader.js   picture books and the reader
+js/bedtime.js     daily play limit
+js/room.js, js/wardrobe.js  Mochi's room, looks and koban
+js/town/          Mochi's Town (Family, Directions)
+js/trace.js       tracing engine (KanjiVG strokes, checking, demos)
+js/audio.js       speech queue (calm pacing, time stretch), volumes, chimes
+js/update.js      PWA update check and Android update bridge
+js/store.js       saved state (localStorage)
+js/ui.js          helpers, Mochi SVG, trophies, lanterns, grown-up gate
+js/lines.js       Mochi's lines in Japanese and English (generated)
+js/data.js, js/vocab.js     hiragana, rows, picture words, strokes, word bank (generated)
+js/games/         core, extra, more, check, hidden + scenes, tsu
+audio/            pre-generated speech: kana, words, vocab, voice, books, room, wardrobe, tsu
+img/paintings/    paintings for Hidden hiragana
+fonts/            Klee One and M PLUS Rounded 1c (subsetted woff2)
+android/          the WebView app and its updater
+tools/            build scripts (not shipped)
+tests/            Playwright bots (not shipped)
 ```
-
-
-## Changing picture words
-
-Words live in `js/data.js` (`word`, `emoji`, `meaning`). The matching audio is `audio/words/<romaji>.mp3`. If you change a word, regenerate or re-record that file. You can drop in your own recordings with the same file names at any time.
 
 ## Credits & licences
 
-- Voices: **VOICEVOX:春日部つむぎ** (single hiragana and Mochi's voice), **VOICEVOX:四国めたん** (words). Generated with VOICEVOX Core. Keep these credits visible if you publish the app (they are shown in the grown-ups screen), and check each character's terms of use before any commercial release.
+- Voices: **VOICEVOX:春日部つむぎ** (single hiragana and Mochi) and **VOICEVOX:四国めたん** (words), generated with VOICEVOX Core.
+  - Keep these credits visible if you publish the app (the grown-ups screen shows them).
+  - Check each character's terms of use before any commercial release.
 - Stroke order data: **KanjiVG** © Ulrich Apel, CC BY-SA 3.0 (https://kanjivg.tagaini.net).
 - Fonts: **Klee One** (Fontworks) and **M PLUS Rounded 1c**, both SIL Open Font License.
-- Mochi the mascot, the wardrobe, trophies, lanterns and all other art are original SVG drawn in code. Picture words use the device's emoji font as placeholders.
+- Mochi, the wardrobe, the room, trophies and lanterns are original SVG drawn in code.

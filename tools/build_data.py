@@ -62,7 +62,7 @@ strokes = {h: [short(d) if h not in OLD_STROKES else d for d in v] for h, v in s
 
 kana = [{x: k[x] for x in ('h', 'r', 'word', 'emoji', 'meaning', 'idx')} for k in content['kana']]
 head = old[:old.index('export const KANA')]
-voice = re.search(r'export const VOICE = .*?;\n', old, re.S).group(0)
+voice = ''
 js = (head + 'export const KANA = ' + json.dumps(kana, ensure_ascii=False) + ';\n'
       + 'export const ROWS = ' + json.dumps(content['rows'], ensure_ascii=False) + ';\n'
       + 'export const STROKES = ' + json.dumps(strokes, ensure_ascii=False) + ';\n' + voice)

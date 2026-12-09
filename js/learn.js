@@ -48,7 +48,6 @@ export function units(w) {
 export const hasSound = (h) => h !== 'っ';
 // The plain form of a marked kana (が → か, ぱ → は), or null.
 export const plainOf = (h) => (h.length === 1 && h.normalize('NFD').length > 1 ? h.normalize('NFD')[0] : null);
-export const rowOf = (h) => ROW_CHARS.find((r) => r.chars.includes(h));
 const today = () => new Date().toDateString();
 
 export function charState(p, h) {

@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           rsync -a --delete \
-            --exclude android --exclude .github --exclude .git --exclude tools --exclude voicetest \
+            --exclude android --exclude .github --exclude .git --exclude tools --exclude tests \
             --exclude README.md --exclude .nojekyll \
             ./ android/app/src/main/assets/www/
           du -sh android/app/src/main/assets/www

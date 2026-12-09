@@ -27,7 +27,7 @@ export function save() {
 }
 
 // Ask the browser to keep our data even under storage pressure.
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* not offered: progress is still saved */ }
 
 export const getState = () => state;
 export const settings = () => state.settings;

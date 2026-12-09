@@ -6,7 +6,7 @@
 //   hand out an old copy of a changed file.
 // - All or nothing: if any file fails, the update is dropped and the current version stays.
 // - A new version waits until the app says it's a calm moment (message 'apply').
-const VERSION = 'hq-dcddedd378';
+const VERSION = 'hq-6de8b2066c';
 const FILES = {
  "./": "1fbbe6265939",
  "audio/books/fuji-0.mp3": "b38861868c8e",
@@ -613,7 +613,6 @@ const FILES = {
  "audio/voice/kawaii.mp3": "eacebb439f70",
  "audio/voice/kippu.mp3": "9276425d8598",
  "audio/voice/kirei.mp3": "38e7aa093b67",
- "audio/voice/koban.mp3": "c2423a62311f",
  "audio/voice/konbanwa.mp3": "fe831d1e9c4f",
  "audio/voice/konnichiwa.mp3": "c05a3915ece5",
  "audio/voice/mitsuketa.mp3": "c0f70388164d",
@@ -783,7 +782,7 @@ const FILES = {
  "audio/words/ze.mp3": "96aa8f50b6f8",
  "audio/words/zo.mp3": "f89d7848ca0a",
  "audio/words/zu.mp3": "e4fb9ac9a62c",
- "css/style.css": "933b5c8d3d12",
+ "css/style.css": "376b201594bc",
  "fonts/klee.woff2": "a3e181060646",
  "fonts/mplus-rounded-bold.woff2": "5bb02bc6ce94",
  "fonts/mplus-rounded-medium.woff2": "1645758cff4d",
@@ -808,10 +807,10 @@ const FILES = {
  "img/paintings/river.webp": "b1179c4b5774",
  "img/paintings/snow.webp": "d3d0e69bde65",
  "index.html": "1fbbe6265939",
- "js/audio.js": "06ce7e8a759f",
+ "js/audio.js": "f90c9527995b",
  "js/bedtime.js": "756bb7c67b6d",
- "js/books.js": "827f891ef02b",
- "js/data.js": "fe2dff79c151",
+ "js/books.js": "fd294e8bca86",
+ "js/data.js": "85f4e6c51c79",
  "js/games/check.js": "c3060e0b4922",
  "js/games/core.js": "29d713e81a98",
  "js/games/extra.js": "c7129d395ff7",
@@ -820,24 +819,24 @@ const FILES = {
  "js/games/scenes.js": "9a9278c78ea9",
  "js/games/tsu.js": "7b67ff54ff6f",
  "js/journey.js": "4214568391f0",
- "js/learn.js": "eec94e01cbbe",
+ "js/learn.js": "77cf1184f22e",
  "js/lines.js": "2ea946efb26a",
  "js/main.js": "b5ab27fd3fc1",
  "js/reader.js": "ee68bb3fe57c",
- "js/room.js": "172b8d5dac57",
+ "js/room.js": "8c6e81e54ecc",
  "js/session.js": "14dad7c7dc31",
- "js/store.js": "56263c9cc248",
+ "js/store.js": "1f0f75b43c20",
  "js/town/art.js": "c4475fcc5018",
  "js/town/common.js": "18ae7c6c9d99",
  "js/town/directions.js": "3820f8b339f8",
  "js/town/town.js": "676fc92b3acb",
  "js/trace.js": "be5065c7f3db",
- "js/ui.js": "f48433ea923f",
- "js/update.js": "aa8997786a6e",
+ "js/ui.js": "aaa1bdbfe1e1",
+ "js/update.js": "dcd4762a727d",
  "js/vocab.js": "97fa0c847a32",
  "js/wardrobe.js": "e21cae5d6e56",
  "manifest.webmanifest": "749296ead23e",
- "version.json": "d391c7c31287"
+ "version.json": "84ebdeae9e50"
 };
 const META = 'hq-meta.json';
 

@@ -7,8 +7,8 @@ import * as S from './store.js';
 import * as W from './wardrobe.js';
 import { introduced, mastery } from './learn.js';
 
-// Places in the room. Room drawing is 760×620.
-export const SLOTS = ['window', 'wall', 'hang', 'plant', 'bed', 'table', 'shelf', 'pet', 'cushion'];
+// Places in the room (slot): window, wall, hang, plant, bed, table, shelf, pet, cushion.
+// The room drawing is 760×620.
 
 const wood = '#9c6b45', woodD = '#7a5233', ink = '#3b3355';
 // box: the part of the room the shop picture shows. draw(ctx): the SVG (room coordinates).

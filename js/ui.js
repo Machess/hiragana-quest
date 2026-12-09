@@ -71,7 +71,6 @@ export function onTap(node, fn) {
 // Mochi wears the current player's look (colour, hat, held item) everywhere.
 let LOOK = null;
 export function setLook(look) { LOOK = look || null; }
-export const currentLook = () => LOOK;
 
 // Costume pieces (viewBox 0 0 120 120). back: behind the body; front: on top of it.
 const NINJA = { body: '#2c3a5c', line: '#1d2742', ear: '#1d2742' };

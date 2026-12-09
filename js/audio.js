@@ -172,7 +172,7 @@ export function play(url, { interrupt = false, gap = GAP, lead = 0, urls = null,
   if (interrupt) {
     queue.forEach((q) => { q.cancelled = true; q.resolve(); });
     queue = [];
-    if (current) { try { current.stop(); } catch (e) {} current = null; }
+    if (current) { try { current.stop(); } catch (e) { /* already stopped */ } current = null; }
     lastEnd = 0;
     gap = 0;
   }
@@ -180,7 +180,6 @@ export function play(url, { interrupt = false, gap = GAP, lead = 0, urls = null,
   while (queue.length >= 2) { const old = queue.shift(); old.cancelled = true; old.resolve(); }
   return new Promise((resolve) => { queue.push({ url, urls, gap, lead, between, resolve }); pump(); });
 }
-export const isSpeaking = () => playing;
 
 export const sayKana = (h, opts) => play(kanaUrl(h), opts);
 export const sayWord = (h, opts) => (kana(h).word ? play(wordUrl(h), opts) : Promise.resolve());

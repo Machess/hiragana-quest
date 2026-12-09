@@ -89,7 +89,7 @@ export function applyNow() {
   applying = true;
   showPanel('All set! Starting the new version…');
   setProgress(1);
-  try { sessionStorage.setItem('hq-updated', '1'); } catch (e) {}
+  try { sessionStorage.setItem('hq-updated', '1'); } catch (e) { /* no session storage: just skip the "updated" note */ }
   setTimeout(() => reg.waiting && reg.waiting.postMessage('apply'), 700);
   setTimeout(() => location.reload(), 5000); // fallback if the switch event never comes
   return true;
@@ -148,7 +148,7 @@ export async function checkNow() {
 // After a restart into a new version, say so once.
 export async function welcomeNewVersion() {
   let flag = null;
-  try { flag = sessionStorage.getItem('hq-updated'); sessionStorage.removeItem('hq-updated'); } catch (e) {}
+  try { flag = sessionStorage.getItem('hq-updated'); sessionStorage.removeItem('hq-updated'); } catch (e) { /* no session storage */ }
   if (!flag) return;
   const v = await currentVersion();
   await wait(600);

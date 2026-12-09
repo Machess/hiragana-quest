@@ -328,7 +328,6 @@ h2 { font-size: 32px; }
 .k-res { background: var(--card); border-radius: 20px; padding: 14px 26px; font-size: 26px; font-weight: 700; box-shadow: var(--shadow); }
 
 /* ---------- Free play ---------- */
-.game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; flex: 1; align-content: center; }
 .karuta-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .game-tile { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 28px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform .08s; }
 .game-tile .emoji { font-size: 66px; }
@@ -501,10 +500,6 @@ details.pp .avatar { font-size: 32px; font-family: var(--emoji); }
 .goal-pic { font-size: 96px; }
 .goal-word { font-size: 40px; background: var(--card); border-radius: 16px; padding: 4px 14px; box-shadow: var(--shadow); }
 .river-hud { position: absolute; left: 27px; top: 22px; z-index: 3; }
-.game-grid.g10 { grid-template-columns: repeat(5, 1fr); gap: 18px; }
-.game-grid.g10 .game-tile { padding: 22px 10px; }
-.game-grid.g10 .game-tile .emoji { font-size: 58px; }
-.game-grid.g10 .game-tile .gname { font-size: 21px; }
 
 /* ---------- Path, chart, character card, Dojo, summary ---------- */
 .kana-tile { font-family: var(--kana) !important; font-weight: 600; color: var(--red); }
@@ -638,7 +633,6 @@ details.pp .avatar { font-size: 32px; font-family: var(--emoji); }
 
 /* ---------- Koban, Dressing Room ---------- */
 .mochi-xs { width: 46px; height: 46px; }
-.mochi-card { width: 88px; height: 88px; }
 .mochi-xl { width: 300px; height: 300px; }
 .mochi-xl .mochi-svg { animation: breathe 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
 .profile-tile .avatar { position: relative; }
@@ -900,7 +894,6 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .hide-bubble.away { opacity: 0; pointer-events: none; }
 
 /* gallery */
-.gallery-btn { margin-left: auto; }
 .screen.gallery { padding: 18px 50px; gap: 12px; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .gallery-frame { position: relative; border: 10px solid #6b4a2f; border-radius: 6px; padding: 0; background: #fff; box-shadow: var(--shadow); aspect-ratio: 16 / 10; overflow: hidden; font: inherit; }
@@ -1003,7 +996,7 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .tsu-card.right { border-color: #4f9d69; background: #dff2e3; }
 .tsu-card.wrong { opacity: .4; }
 .dojo-tile { font-size: 17px; }
-.hide-ch, .find-chip .kana, .tsu-card, .word-card, .stone-btn, .sushi-plate, .choice, .det-card, .spot-cell, .kcard, .mem-card { white-space: nowrap; }
+.hide-ch, .find-chip .kana, .tsu-card, .word-card, .stone-btn, .choice, .det-card, .spot-cell { white-space: nowrap; }
 .find-chip .kana.yoon, .find-chip .kana { letter-spacing: -0.04em; }
 .tsu-top { display: flex; align-items: center; gap: 16px; }
 .tsu-cards:empty { min-height: 140px; }
@@ -1172,8 +1165,6 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .arrive-what b { color: var(--ink); }
 
 /* The ticket */
-.screen.ticket { align-items: center; justify-content: center; gap: 34px; }
-.kp-wrap { display: flex; align-items: center; gap: 28px; }
 .kp-ticket { width: 700px; background: repeating-linear-gradient(135deg, #e3f1ea 0 10px, #d8ebe2 10px 20px); border: 3px solid #7fae97; border-radius: 18px; padding: 22px 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; position: relative; }
 .kp-ticket.plane { background: repeating-linear-gradient(135deg, #e6eef8 0 10px, #dbe6f4 10px 20px); border-color: #7f9cc4; }
 .kp-ticket.bullet { background: repeating-linear-gradient(135deg, #eef1f8 0 10px, #e3e8f3 10px 20px); border-color: #1f6fb2; }

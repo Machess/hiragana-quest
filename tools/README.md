@@ -11,4 +11,4 @@ build machine (`/home/claude/...`), so adjust those before running.
 - `normalize.py`, then `even_out.py`: level all speech clips (run after generating any audio)
 - `build.py`: writes `sw.js` (every file + fingerprint) and `version.json` with the note from `release-notes.txt`. Run after ANY change; `HQ_ROOT=/path` builds another folder; `build.py icons` also renders the app icons
 - `sw.template.js`: the service worker source (offline cache + updates)
-- `tests/`: Playwright scripts for full adventures, every game, the tracing checker on all 46 hiragana, frame timing with the CPU slowed 4×, offline mode, and updates (`update_test.py`: start-up update, mid-game deferral, offline start, broken deploy; `legacy_test.py`: hand-over from the pre-update version). Serve the app on http://localhost:8765 first.
+- Test bots live in `/tests` at the repo root (see `tests/README.md`).

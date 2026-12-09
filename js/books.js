@@ -1,5 +1,5 @@
 // Picture books (えほん): one little book per city on Mochi's Journey. Every page uses only
-// hiragana learned before arriving in that city (checked by tools/check_books.mjs), so a child can
+// hiragana learned before arriving in that city (checked by tools/check_books.py), so a child can
 // really read it. The picture stays hidden until the child has tried; then Mochi reads it aloud.
 // Audio: audio/books/<book>-<page>.mp3 (tools/gen_book_audio.py).
 export const BOOKS = {
