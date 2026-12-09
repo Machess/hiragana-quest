@@ -1333,3 +1333,19 @@ h2.said .said-en { font-size: 1em; color: inherit; font-weight: 800; }
 .rm-pics { display: grid; grid-template-columns: repeat(2, 200px); gap: 18px; }
 .view.readmatch .rm-left { width: 540px; flex: none; }
 .view.readmatch { gap: 40px; }
+
+/* ---------------- Row-first trophies ---------------- */
+.kana-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 84px; padding: 8px 4px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); color: var(--ink); font: inherit; }
+.kana-chip .kana { font-size: 40px; line-height: 1.1; }
+.kana-chip.unmet { opacity: .4; box-shadow: none; background: rgba(255,255,255,.5); }
+.chip-dots { display: flex; gap: 5px; }
+.chip-dots i { width: 11px; height: 11px; border-radius: 50%; background: #e3dccb; }
+.chip-dots i.on.l1 { background: #c98a4b; }
+.chip-dots i.on.l2 { background: #9aa8ba; }
+.chip-dots i.on.l3 { background: #e8b923; }
+.row-dot { background: conic-gradient(var(--ring, var(--matcha)) calc(var(--prog, 0) * 360deg), var(--paper-2) 0); }
+.row-dot.stage-1 { --ring: #c98a4b; }
+.row-dot.stage-2 { --ring: #9aa8ba; }
+.check-card.rowday .check-kana.many span { margin: 0 6px; }
+.cer-item.row { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cer-item.row .cer-label { white-space: nowrap; }

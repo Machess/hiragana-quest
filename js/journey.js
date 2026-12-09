@@ -494,3 +494,4 @@ export function bookOpen(p, id) {
   return pos.trip === 2 && i2 > 0 && pos.i >= i2;
 }
 export const openBooks = (p) => BOOK_ORDER.filter((id) => bookOpen(p, id));
+

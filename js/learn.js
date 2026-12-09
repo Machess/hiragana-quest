@@ -233,6 +233,12 @@ export function rowUnlocked(p, rowIndex) {
 export function rowComplete(p, rowIndex) {
   return rowUnits(rowIndex).every((u) => unitLevel(p, u) >= 3);
 }
+// A row's lantern: 0 not started · 1 bronze, every hiragana met (Level 1) · 2 silver, the whole
+// row heard and read (Level 2) · 3 gold, row challenge passed (Level 3).
+export function rowStage(p, rowIndex) {
+  const us = rowUnits(rowIndex);
+  return Math.min(...us.map((u) => unitLevel(p, u)));
+}
 
 // ---------------- Tutor pace (set by a grown-up, optional) ----------------
 // p.tutorRow: the row the child's tutor has reached (index into ROW_CHARS), or nothing.
@@ -242,18 +248,26 @@ export function rowComplete(p, rowIndex) {
 //     (the Level 3s come afterwards, once the child has caught up)
 const lastRow = (u) => Math.max(...u.rows);
 export const tutorRow = (p) => (Number.isInteger(p.tutorRow) ? p.tutorRow : null);
-// What the next Adventure works on: { unit } normally, { unit: null, hold: true } when waiting
-// for the tutor, { unit, catchup: true } when catching up.
+// What the next Adventure works on. Row first: the pairs of the row being learned are brought to
+// Level 2 one after another (Level 1 is enough to start the next pair when catching up with a
+// tutor), then a row day takes the whole row to gold at once (Use & Mix, then the row challenge).
+// A new row only starts once the row before it is gold, so Mochi's Journey always keeps step.
+//   { unit }            work on this pair
+//   { rowDay: { row } } the row day for that row
+//   { hold: true }      no new hiragana: waiting for the tutor
 export function nextUnit(p) {
   const first = currentUnit(p);
+  if (!first) return { unit: null };
   const t = tutorRow(p);
-  if (t == null || !first) return { unit: first };
-  if (lastRow(first) > t && unitLevel(p, first) === 0 && !first.chars.some((h) => isIntroduced(p, h))) return { unit: null, hold: true };
-  if (unitLevel(p, first) >= 2) {
-    const behind = UNITS.find((u) => unitLevel(p, u) < 2);
-    if (behind && behind !== first && lastRow(behind) <= t) return { unit: behind, catchup: true };
-  }
-  return { unit: first };
+  const group = rowUnits(first.row);
+  const started = group.some((u) => unitLevel(p, u) > 0 || u.chars.some((h) => isIntroduced(p, h)));
+  if (t != null && !started && lastRow(first) > t) return { unit: null, hold: true };
+  const catchup = t != null && Math.max(...group.map(lastRow)) < t;     // the tutor is past this row
+  const open = group.find((u) => unitLevel(p, u) < (catchup ? 1 : 2));
+  if (open) return { unit: open, catchup };
+  const low = group.find((u) => unitLevel(p, u) < 2);
+  if (low) return { unit: low, catchup };
+  return { unit: null, rowDay: { row: first.row, units: group } };
 }
 // For the grown-ups: how the child is doing against the tutor's pace.
 export function tutorStatus(p) {
@@ -262,8 +276,8 @@ export function tutorStatus(p) {
   const n = nextUnit(p);
   const label = ROW_CHARS[t].label;
   if (n.hold) return { kind: 'hold', text: `Waiting for the tutor: everything up to the ${label} row is learned. New hiragana start again when you move this on. Until then Adventures practise what is known.` };
-  const toGo = UNITS.filter((u) => lastRow(u) <= t && unitLevel(p, u) < 2).length;
-  if (n.catchup || toGo > 1) return { kind: 'catchup', text: `Catching up with the tutor: ${toGo} ${toGo === 1 ? 'pair' : 'pairs'} to go up to the ${label} row (new pairs start at Level 2).` };
+  const rowsToGo = ROW_CHARS.filter((r, i) => i <= t && !rowComplete(p, i)).length;
+  if (rowsToGo > 1) return { kind: 'catchup', text: `Catching up with the tutor: ${rowsToGo} rows to turn gold up to the ${label} row (new pairs start a little sooner).` };
   return { kind: 'on', text: `On course with the tutor (up to the ${label} row).` };
 }
 
@@ -409,11 +423,20 @@ export function updateTrophies(p) {
     if (now > had) { p.trophies[k.h] = now; earned.push({ h: k.h, level: now }); }
   }
   const rows = [];
+  const stages = [];                       // rows whose lantern moved up a stage
+  p.rowStages = p.rowStages || {};
   ROW_CHARS.forEach((r, idx) => {
-    if (!p.rowTrophies[r.id] && rowComplete(p, idx)) { p.rowTrophies[r.id] = true; rows.push(r); }
+    const wasGold = !!p.rowTrophies[r.id];
+    if (!wasGold && rowComplete(p, idx)) { p.rowTrophies[r.id] = true; rows.push(r); }
+    const st = rowStage(p, idx);
+    // First time for a player who started before row lanterns had stages: rows already gold
+    // count as gold, the rest as they are now (a row turning gold right now is still celebrated).
+    if (!p.rowStagesSeeded) p.rowStages[r.id] = wasGold ? 3 : Math.min(st, 2);
+    if (st > (p.rowStages[r.id] || 0)) { stages.push({ row: r, stage: st }); p.rowStages[r.id] = st; }
   });
+  p.rowStagesSeeded = true;
   save();
-  return { earned, rows };
+  return { earned, rows, stages };
 }
 
 // How a character is written in Trace practice, from its path step.

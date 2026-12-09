@@ -268,13 +268,21 @@ export function trophySVG(h, level, id = Math.random().toString(36).slice(2, 7),
   </svg>`;
 }
 // Big lantern trophy for a whole completed row.
-export function lanternSVG(label, lit) {
-  return `<svg viewBox="0 0 100 130" class="lantern-svg ${lit ? 'lit' : ''}" role="img" aria-label="row trophy ${label}">
-    <rect x="34" y="4" width="32" height="10" rx="3" fill="${lit ? '#3b3355' : '#bdb6a6'}"/>
-    <ellipse cx="50" cy="66" rx="40" ry="50" fill="${lit ? '#e4572e' : '#ddd6c6'}"/>
-    ${[30, 46, 62, 78, 94].map((y) => `<path d="M12 ${y} Q50 ${y + 6} 88 ${y}" stroke="${lit ? '#b8401f' : '#cbc3b1'}" stroke-width="2" fill="none"/>`).join('')}
-    <rect x="34" y="114" width="32" height="10" rx="3" fill="${lit ? '#3b3355' : '#bdb6a6'}"/>
-    <text x="50" y="${label.length > 1 ? 76 : 80}" text-anchor="middle" font-size="${label.length > 1 ? 27 : 40}" fill="${lit ? '#fff8e8' : '#f3eee3'}" font-family="Klee One, serif" font-weight="600">${label}</text>
+// A row's lantern. stage: 0 not started · 1 bronze (all met) · 2 silver (all heard & read) ·
+// 3 gold, lit (row challenge passed). true/false still work (gold / not started).
+export function lanternSVG(label, stage) {
+  const st = stage === true ? 3 : stage === false ? 0 : (stage || 0);
+  const lit = st === 3;
+  const body = ['#ddd6c6', '#e7c29a', '#cfd8e4', '#e4572e'][st];
+  const rib = ['#cbc3b1', '#c99c6c', '#aab6c6', '#b8401f'][st];
+  const cap = st ? '#3b3355' : '#bdb6a6';
+  const txt = st === 3 ? '#fff8e8' : st ? '#3b3355' : '#f3eee3';
+  return `<svg viewBox="0 0 100 130" class="lantern-svg stage-${st} ${lit ? 'lit' : ''}" role="img" aria-label="row trophy ${label}">
+    <rect x="34" y="4" width="32" height="10" rx="3" fill="${cap}"/>
+    <ellipse cx="50" cy="66" rx="40" ry="50" fill="${body}"/>
+    ${[30, 46, 62, 78, 94].map((y) => `<path d="M12 ${y} Q50 ${y + 6} 88 ${y}" stroke="${rib}" stroke-width="2" fill="none"/>`).join('')}
+    <rect x="34" y="114" width="32" height="10" rx="3" fill="${cap}"/>
+    <text x="50" y="${label.length > 1 ? 76 : 80}" text-anchor="middle" font-size="${label.length > 1 ? 27 : 40}" fill="${txt}" font-family="Klee One, serif" font-weight="600">${label}</text>
   </svg>`;
 }
 

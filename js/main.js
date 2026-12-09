@@ -125,8 +125,10 @@ function rowStrip(p) {
     if ((i >= BASIC_ROWS) !== later) return null;
     const unlocked = rowUnlocked(p, i);
     const done = rowComplete(p, i);
-    const prog = r.chars.reduce((a, h) => a + mastery(p, h), 0) / r.chars.length;
-    return el('div', { class: `row-dot ${unlocked ? '' : 'locked'} ${done ? 'done' : ''}`, style: { '--prog': prog } },
+    const stage = L.rowStage(p, i);
+    // the ring fills in thirds: bronze, silver, gold (with a little extra for pairs on the way)
+    const part = L.rowUnits(i).reduce((a, u) => a + L.unitLevel(p, u), 0) / (L.rowUnits(i).length * 3);
+    return el('div', { class: `row-dot stage-${stage} ${unlocked ? '' : 'locked'} ${done ? 'done' : ''}`, style: { '--prog': Math.max(stage / 3, part) } },
       el('span', {}, r.label));
   }));
 }
@@ -156,6 +158,16 @@ function adventurePreview(p) {
     return el('div', { class: 'adv-preview quest' }, cityLine(p, null),
       rvh ? el('div', { class: 'review-note' }, '☀️ First a short review: ', el('span', { class: 'kana' }, rvh[0].chars.join(' '))) : null,
       el('div', { class: 'quest-now' }, '🎈 Practice day: games with all the hiragana you know.'));
+  }
+  if (next.rowDay) {
+    const r = ROW_CHARS[next.rowDay.row];
+    const rvd = dailyReview(p, L.rowUnits(next.rowDay.row).flatMap((x) => x.chars));
+    return el('div', { class: 'adv-preview quest' }, cityLine(p, null),
+      rvd ? el('div', { class: 'review-note' }, '☀️ First a short review: ', el('span', { class: 'kana' }, rvd[0].chars.join(' '))) : null,
+      el('div', { class: 'quest-now' }, '🏮 Row day: the whole ', el('b', { class: 'kana' }, r.label), ' row goes for gold!'),
+      el('div', { class: 'quest-units' }, ...L.rowUnits(next.rowDay.row).map((x) => el('div', { class: 'unit now' },
+        el('span', { class: 'unit-kana kana' }, x.chars.join('')),
+        el('span', { class: 'unit-stones' }, ...[1, 2, 3].map((n) => el('i', { class: n <= L.unitLevel(p, x) ? `on m${n}` : '' })))))));
   }
   if (!u) return el('div', { class: 'adv-preview' }, el('span', {}, 'Every pair is gold! Adventures now mix everything up.'));
   const lv = L.unitLevel(p, u);
@@ -280,11 +292,15 @@ async function runAdventure() {
       if (i > 0) await s.calm(900);   // let the last game finish talking, then a breath
       const r = await runStep(s, step, plan.pool);
       if (s.exited) return;
-      if (!['meet', 'review-start', 'review-end', 'arrive'].includes(step.type)) s.cleared();
+      if (!['meet', 'review-start', 'review-end', 'arrive', 'rowday'].includes(step.type)) s.cleared();
       s.nextStep();
       // Nearly everything right first try: offer the next level straight away (once per adventure).
       const answered = s.correctCount + s.missCount;
-      if (step.type === 'check' && r && r.passed && step.level < 3 && !s.bonusOffered && answered && s.correctCount / answered >= 0.9) {
+      // (Level 3 is the row day, so a pair is only offered Level 2; a row that is one unit, like
+      // the marks rows, can go on to its row challenge.)
+      const offerU = step.unitId && L.UNITS.find((x) => x.id === step.unitId);
+      const offerOK = offerU && (step.level + 1 < 3 || L.rowUnits(offerU.row).length === 1);
+      if (step.type === 'check' && offerOK && r && r.passed && step.level < 3 && !s.bonusOffered && answered && s.correctCount / answered >= 0.9) {
         s.bonusOffered = true;
         if (await offerNextLevel(s, step.level + 1)) {
           const u = L.UNITS.find((x) => x.id === step.unitId);
@@ -357,6 +373,24 @@ function openRoom() {
 // ---------------- Mochi's daily review ----------------
 // The first Adventure of the day opens with the hiragana that are due again (spaced review).
 function greetingLine() { const h = new Date().getHours(); return h < 11 ? 'ohayou' : h < 18 ? 'konnichiwa' : 'konbanwa'; }
+// Row day: the whole row goes for gold together, ending with the row challenge.
+function rowDayCard(s, { row }) {
+  const r = ROW_CHARS[row];
+  const chars = L.rowUnits(row).flatMap((u) => u.chars);
+  const city = J.currentCity(s.p);
+  return new Promise((res) => {
+    const go = A.afterSpeech(el('button', { class: 'btn big' }, 'Let’s go for gold!'));
+    s.view('check-card rowday',
+      el('h2', {}, `🏮 Row day: the ${r.label} row`),
+      el('div', { class: 'check-kana kana many' }, ...chars.map((h) => el('span', {}, h))),
+      el('div', { class: 'check-side' }, mochi('stars', 'lg'), el('div', { class: 'bubble' }, ...said('zenbu'),
+        el('span', { class: 'arrive-what' }, 'Practise the whole row, then the row challenge. Pass it and the row turns gold', city && city.trip === 1 && row < L.BASIC_ROWS - 1 ? ' and Mochi travels on!' : '!'))),
+      el('div', { class: 'center' }, go));
+    A.say('zenbu', { lead: 300 });
+    go.addEventListener('click', res, { once: true });
+  });
+}
+
 // Arrival day: Mochi has just arrived in a new city on the Journey.
 function arriveCard(s, { city, label }) {
   const st = J.cityById(city);
@@ -435,6 +469,7 @@ async function runStep(s, step, pool) {
     case 'check': return levelCheck(s, step);
     case 'review-start': return reviewStart(s, step);
     case 'arrive': return arriveCard(s, step);
+    case 'rowday': return rowDayCard(s, step);
     case 'book': return readBook(s.p, step.book, { view: (cls, ...c) => s.view(cls, ...c), pages: step.pages || null });
     case 'review-end': return reviewEnd(s, step);
     case 'meet': return meet(s, step.h);
@@ -474,32 +509,27 @@ async function stepsSummary(climbed) {
   await new Promise((r) => next.addEventListener('click', r, { once: true }));
 }
 
-async function trophyCeremony({ earned, rows }) {
-  if (earned.length || rows.length) {
-    const shelf = el('div', { class: 'ceremony-shelf' });
-    const v = screen('ceremony',
-      el('h2', { class: 'said' }, ...said('trophy', 'New trophies!')),
-      shelf,
-      el('div', { class: 'center' }, mochi('happy', 'md')));
-    A.say('trophy', { lead: 300 });
-    // At most a handful at once (a restored or converted save can earn many): the rest are
-    // waiting in the Trophy room.
-    for (const r of rows.slice(0, 6)) {
-      shelf.append(el('div', { class: 'cer-item row', html: lanternSVG(r.label, true) }));
-      A.chime(2); petals(16);
-      await wait(1100);
-    }
-    for (const t of earned.slice(0, rows.length > 6 ? 0 : 12 - Math.min(6, rows.length) * 2)) {
-      shelf.append(el('div', { class: 'cer-item', html: trophySVG(t.h, t.level) },
-        el('div', { class: 'cer-label' }, ['', 'Bronze', 'Silver', 'Gold'][t.level])));
-      A.chime(t.level >= 2 ? 1 : 0);
-      if (t.level === 3) petals(10);
-      await wait(800);
-    }
-    const next = A.afterSpeech(el('button', { class: 'btn big' }, 'Next'));
-    v.append(el('div', { class: 'center' }, next));
-    await new Promise((r) => next.addEventListener('click', r, { once: true }));
+// Celebrations are about rows: a row's lantern moving up a stage (bronze, silver, gold).
+async function trophyCeremony({ stages = [] }) {
+  if (!stages.length) return;
+  const shelf = el('div', { class: 'ceremony-shelf' });
+  const gold = stages.some((x) => x.stage === 3);
+  const v = screen('ceremony',
+    el('h2', { class: 'said' }, ...said('trophy', gold ? 'A row is gold!' : 'Your row lantern grew!')),
+    shelf,
+    el('div', { class: 'center' }, mochi('happy', 'md')));
+  A.say('trophy', { lead: 300 });
+  // At most a handful at once (a restored save can move many): the rest wait in the Trophy room.
+  for (const { row, stage } of stages.slice(0, 6)) {
+    shelf.append(el('div', { class: 'cer-item row' }, el('div', { html: lanternSVG(row.label, stage) }),
+      el('div', { class: 'cer-label' }, ['', 'Bronze · all met', 'Silver · heard & read', 'Gold · row complete!'][stage])));
+    A.chime(stage >= 2 ? 2 : 1);
+    if (stage === 3) petals(16);
+    await wait(1100);
   }
+  const next = A.afterSpeech(el('button', { class: 'btn big' }, 'Next'));
+  v.append(el('div', { class: 'center' }, next));
+  await new Promise((r) => next.addEventListener('click', r, { once: true }));
 }
 
 async function stampEnd(s) {
@@ -1054,22 +1084,25 @@ function showTrophies() {
   const shelves = ROW_CHARS.map((r, i) => {
     const unlocked = rowUnlocked(p, i);
     return el('div', { class: 'shelf' + (unlocked ? '' : ' locked') },
-      el('div', { class: 'shelf-lantern', html: lanternSVG(r.label, !!p.rowTrophies[r.id]) }),
+      el('div', { class: 'shelf-lantern', html: lanternSVG(r.label, L.rowStage(p, i)) }),
       el('div', { class: 'shelf-items' }, ...r.chars.map((h) => {
-        const lvl = p.trophies[h] || 0;
+        // each hiragana: its level as three little dots (the row lantern is the trophy)
+        const lvl = isIntroduced(p, h) ? L.unitLevel(p, L.unitOf(h)) : 0;
         const met = isIntroduced(p, h);
-        const t = el('button', { class: 'trophy', 'aria-label': h, html: trophySVG(h, lvl, undefined, met) });
+        const t = el('button', { class: 'kana-chip' + (met ? '' : ' unmet'), 'aria-label': h },
+          el('span', { class: 'kana' }, h),
+          el('span', { class: 'chip-dots' }, ...[1, 2, 3].map((n) => el('i', { class: lvl >= n ? `on l${n}` : '' }))));
         if (S.settings().romaji && met) t.append(el('span', { class: 'romaji' }, kana(h).r));
         if (met) onTap(t, () => showCharCard(h, () => showCollections('trophies')));
         return t;
       })));
   });
-  const counts = [1, 2, 3].map((l) => Object.values(p.trophies).filter((x) => x === l).length);
+  const counts = [1, 2, 3].map((l) => ROW_CHARS.filter((r, i) => L.rowStage(p, i) === l).length);
   screen('trophies collections',
     el('div', { class: 'topline' }, backBtn(() => showHome()), collTabs('trophies'),
       el('div', { class: 'tcount' },
         el('span', { class: 'b' }, `● ${counts[0]}`), el('span', { class: 's' }, `● ${counts[1]}`), el('span', { class: 'g' }, `● ${counts[2]}`))),
-    el('p', { class: 'hint-text' }, 'Bronze: Level 1 (meet & write) · Silver: Level 2 (hear & read) · Gold: Level 3 (use & mix)'),
+    el('p', { class: 'hint-text' }, 'Row lanterns: bronze when every hiragana in the row is met · silver when the whole row is heard & read · gold when the row challenge is passed'),
     el('div', { class: 'shelves' }, ...shelves));
 }
 
@@ -1232,6 +1265,7 @@ function showParent() {
       el('summary', {}, el('span', { class: 'avatar' }, p.avatar), `${p.name} — ${introduced(p).length} hiragana, ${p.stamps.length} adventures, best streak ${p.bestStreak || 0}, ${W.balance(p)} koban, ${(p.owned || []).length} of ${W.ITEMS.length} wardrobe items, on the Journey: ${(J.currentCity(p) || { stop: { en: 'trip complete' } }).stop.en} `,
         (() => { const b = el('button', { class: 'btn soft pp-progress' }, '📈 Progress'); b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); showProgress(p); }; return b; })()),
       L.nextUnit(p).hold ? el('p', { class: 'small' }, 'No new hiragana for now: waiting for the tutor (see Tutor pace below).') :
+      L.nextUnit(p).rowDay ? el('p', { class: 'small' }, `Next: the row day for the ${ROW_CHARS[L.nextUnit(p).rowDay.row].label} row (every pair is at Level 2; passing the row challenge turns the row gold).`) :
       (() => { const u = L.nextUnit(p).unit; return u ? el('p', { class: 'small' }, `Now learning ${u.chars.join(' ')}: Level ${L.unitLevel(p, u) + 1} of 3 (${L.LEVELS[L.unitLevel(p, u) + 1].name}).`) : null; })(),
       locked > 0 ? el('p', { class: 'small' }, `Next row (${ROW_CHARS[locked].label}) opens when every pair in the ${ROW_CHARS[locked - 1].label} row has reached Level 3.`) : null,
       tutorPace(p),

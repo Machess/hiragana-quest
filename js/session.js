@@ -210,6 +210,11 @@ export function planAdventure(p) {
   if (arrive) return planArrival(p, arrive);
   // (A grown-up may have set the tutor's pace: then the next pair can wait, or come sooner.)
   const next = nextUnit(p);
+  if (next.rowDay) {
+    const rd = planRowDay(p, next.rowDay);
+    const rv0 = dailyReview(p, rd.rowChars);
+    return rv0 ? { ...rd, steps: [...rv0, ...rd.steps] } : rd;
+  }
   const u = next.unit;
   const rv = dailyReview(p, u ? u.chars : []);
   if (!u) {
@@ -324,6 +329,26 @@ export function planLevel(p, u, target, { warmup = false } = {}) {
   return { fresh, pool: known, steps };
 }
 
+// Row day: every pair of the row has reached Level 2, so the whole row goes for gold together.
+// Use & Mix with the whole row (weakest hiragana first, so a slip last time gets practised
+// first), then the row challenge. Passing turns the row gold and Mochi travels on.
+export function planRowDay(p, { row, units: us }) {
+  const known = introduced(p);
+  const rowChars = us.flatMap((u) => u.chars).filter((h) => known.includes(h));
+  const heard = rowChars.filter(hasSound);
+  const weak = reviewChars(p, rowChars, rowChars.length);
+  const sounds = known.filter(hasSound);
+  const words = playableWords(known, { max: 4 }).filter((w) => rowChars.some((h) => units(w.w).includes(h)));
+  const steps = [{ type: 'rowday', row }];
+  steps.push({ type: pick(['picwrite', 'dictation']), only: weak.slice(0, 3), pool: known, count: Math.min(3, weak.length) });
+  if (words.length) steps.push({ type: pick(words.length >= 3 ? ['sushi', 'readmatch', 'river'] : ['sushi']), only: rowChars, pool: known, count: 3 });
+  if (heard.length) steps.push({ type: pick(['goldfish', 'detective', 'karuta', 'spot']), only: weak.filter(hasSound).slice(0, 5), pool: sounds, count: Math.min(5, heard.length) });
+  if (words.length >= 3) steps.push({ type: pick(['readmatch', 'river']), only: rowChars, pool: known, count: 3 });
+  else steps.push({ type: 'dictation', only: weak.slice(0, 2), pool: known, count: Math.min(2, weak.length) });
+  steps.push({ type: 'check', row, level: 3 });
+  return { fresh: [], pool: known, steps, rowDay: row, rowChars };
+}
+
 // Everything is gold: mixed review, weakest hiragana first.
 // Arrival day in a new city: no new hiragana. A look around, then the city before is reviewed
 // (the row just turned gold), with Hidden Hiragana in the new city's painting. New hiragana
@@ -363,7 +388,7 @@ function planReview(p) {
 }
 
 export function finishSession(p, s, fresh, city = null) {
-  const { earned, rows } = updateTrophies(p);
+  const { earned, rows, stages } = updateTrophies(p);
   const top = Object.entries(s.practiced).sort((a, b) => b[1] - a[1]).map(([h]) => h);
   const stampChar = fresh[0] || top[0] || 'あ';
   // The stamp is the city's own (stamp rally) when the Adventure happened on the Journey.
@@ -371,7 +396,7 @@ export function finishSession(p, s, fresh, city = null) {
   save();
   s.earned(addCoins(p, EARN.adventure + rows.length * EARN.row));
   s.end();
-  return { earned, rows, stampChar, climbed: s.climbed, coins: s.coinsEarned };
+  return { earned, rows, stages, stampChar, climbed: s.climbed, coins: s.coinsEarned };
 }
 
 export { wait };

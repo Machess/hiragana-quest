@@ -23,10 +23,12 @@ export const checkDue = (p, unitId, level) => {
   return !!u && unitLevel(p, u) < level && levelReady(p, u, level);
 };
 
-export async function levelCheck(s, { unitId, level }) {
+export async function levelCheck(s, { unitId, level, row = null }) {
   const p = s.p;
-  const u = UNITS.find((x) => x.id === unitId);
-  if (!checkDue(p, unitId, level)) return { done: false };
+  // The row challenge (row day): the whole row at once, due when every pair is at Level 2.
+  const group = row != null ? rowUnits(row) : null;
+  const u = group ? { id: `row-${row}`, row, rows: [row], chars: group.flatMap((x) => x.chars), last: true, group: group[0].group } : UNITS.find((x) => x.id === unitId);
+  if (group ? !(group.every((x) => unitLevel(p, x) >= 2) && group.some((x) => unitLevel(p, x) < 3)) : !checkDue(p, unitId, level)) return { done: false };
   const finale = level === 3 && u.last;
   const known = introduced(p);
   const rowChars = rowUnits(u.row).flatMap((x) => x.chars).filter((h) => known.includes(h));
@@ -53,7 +55,8 @@ export async function levelCheck(s, { unitId, level }) {
     parts.length = 0;
     parts.push([tsu, { count: 4 }], level === 1 ? [trace, { pool: ['っ'], only: ['っ'], count: 1 }] : [dictation, { pool: known, only: ['っ'], count: 1 }]);
   }
-  const allowed = finale ? 2 : 1;
+  // A row challenge allows two slips (one in the short rows), a pair's check one.
+  const allowed = finale ? (u.chars.length >= 4 ? 2 : 1) : 1;
 
   // Start card
   const big = el('div', { class: 'check-kana kana' + (u.chars.length > 2 || u.chars.some((h) => h.length > 1) ? ' many' : '') }, ...u.chars.map((h) => el('span', {}, h)));
@@ -75,13 +78,13 @@ export async function levelCheck(s, { unitId, level }) {
   const passed = slips <= allowed;
 
   if (passed) {
-    const lv = levelUp(p, u);
+    const lv = group ? (group.forEach((x) => { p.units[x.id] = 3; }), levelUp(p, group[0])) : levelUp(p, u);
     s.levelsUp = (s.levelsUp || 0) + 1;
     s.earned(addCoins(p, EARN.level));
     const trophies = el('div', { class: 'check-trophies' }, ...u.chars.map((h) => el('div', { class: 'cer-item', html: trophySVG(h, lv) })));
     const m = mochi('happy', 'lg');
     const done = card(s, 'pass', el('h2', {}, finale ? 'Row complete! 🏮' : `Level ${lv} done! ${LEVELS[lv].medal}`), trophies,
-      el('div', { class: 'check-side' }, m, el('div', { class: 'bubble' }, ...said('yattane', lv < 3 ? `Next: Level ${lv + 1} · ${LEVELS[lv + 1].name}` : 'This pair is gold!'))));
+      el('div', { class: 'check-side' }, m, el('div', { class: 'bubble' }, ...said('yattane', lv === 1 ? `Next: Level 2 · ${LEVELS[2].name}` : lv === 2 ? 'When the whole row is at Level 2: row day, and the row goes for gold!' : 'The whole row is gold!'))));
     A.chime(2); petals(18);
     A.say('yattane', { lead: 500 });
     m.hop();
