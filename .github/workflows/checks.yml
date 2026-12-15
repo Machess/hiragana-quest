@@ -1,0 +1,37 @@
+# Checks on every push: all JavaScript parses, the files and data are complete (tools/check.mjs),
+# and the app starts and opens its main screens in a real browser (tests/smoke.py).
+# These only report; they don't stop the APK build.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JavaScript parses
+        run: for f in $(git ls-files 'js/*.js' 'js/**/*.js') sw.js; do node --check "$f" || exit 1; done
+
+      - name: Files and data
+        run: node tools/check.mjs
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Smoke test
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          cd tests && python smoke.py

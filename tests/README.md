@@ -40,3 +40,4 @@ Screenshots go to `tests/shots/`, which git ignores. Each bot prints what it che
 | `town_test.py [directions]` | Mochi's Town topics |
 | `sound_test.py` | speech speed (clip lengths) and the setting |
 | `backup_test.py` | saving and restoring a backup, and a bad file |
+| `smoke.py` | the app starts, a new player, main screens and an Adventure open (runs on GitHub) |

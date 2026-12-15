@@ -95,3 +95,7 @@ export function restorePlayers(players, withSettings = null) {
   save();
 }
 export const lastBackup = () => state.lastBackup || 0;
+
+// Dates: "today" as the string saved in p.reviewDay / masterStart, and whether a time is today.
+export const todayStr = () => new Date().toDateString();
+export const isToday = (t) => new Date(t).toDateString() === todayStr();

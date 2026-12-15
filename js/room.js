@@ -1,7 +1,7 @@
 // Mochi's room (へや): furniture and things for the room, bought with koban. Each thing has its
 // own place in the room; a new thing for the same place swaps in (the old one stays owned).
 // Tapping a thing in the room says its name. The hanging scroll shows the child's best hiragana.
-import { el, mochi, petals, onTap, kobanPill, overlay, said, toast } from './ui.js';
+import { el, dimUnknown, mochi, petals, onTap, kobanPill, overlay, said, toast } from './ui.js';
 import * as A from './audio.js';
 import * as S from './store.js';
 import * as W from './wardrobe.js';
@@ -192,7 +192,7 @@ export function showRoom(ctx) {
   const grid = el('div', { class: 'rm-grid' });
   const bar = el('div', { class: 'rm-bar' });
   const purse = kobanPill(W.balance(p), 'big');
-  const nameOf = (t) => el('span', { class: 'kana rm-kana' }, ...[...t.name].map((c) => el('span', { class: ctx.known(c) ? '' : 'dim' }, c)));
+  const nameOf = (t) => el('span', { class: 'kana rm-kana' }, ...dimUnknown(t.name, ctx.known));
   const sayName = (t) => A.play(`audio/room/${t.id}.mp3`, { interrupt: true });
 
   function drawRoom() {

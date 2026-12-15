@@ -30,6 +30,8 @@ export function el(tag, attrs = {}, ...children) {
   }
   return e;
 }
+// A word as one span per character, the ones the child hasn't met yet dimmed.
+export const dimUnknown = (text, known) => [...text].map((c) => (c === ' ' ? ' ' : el('span', { class: known(c) ? '' : 'dim' }, c)));
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

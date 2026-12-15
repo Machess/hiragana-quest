@@ -120,9 +120,10 @@ python3 -m http.server 8080    # in the repo root, then open http://localhost:80
 
 Service workers and ES modules need a web server, so opening `index.html` as a file won't work.
 
-## Tests
+## Checks and tests
 
-`tests/` holds Playwright bots that play through Adventures and check each feature. See `tests/README.md`.
+- `node tools/check.mjs` checks the files and data without a browser: `sw.js` is current, every sound exists, picture books only use hiragana learned before their city, paintings and their hiding spots, every city has its painting and book. GitHub runs it on every push, together with a syntax check of all JavaScript and a short smoke test in a real browser (`.github/workflows/checks.yml`).
+- `tests/` holds Playwright bots that play through Adventures and check each feature. See `tests/README.md`.
 
 ## Project layout
 
@@ -130,10 +131,14 @@ Service workers and ES modules need a web server, so opening `index.html` as a f
 index.html, manifest.webmanifest, sw.js   PWA shell, offline cache, updates (sw.js is generated)
 version.json                              version, build date, release note (generated)
 css/style.css                             all styling
-js/main.js        screens: players, home, adventure runner, chart, character card, Dojo, collections, grown-ups
+js/main.js        starts the app
+js/app.js         the frame: stage scaling, current screen, the player playing, Back button
+js/screens/       home (players, home), adventure (an Adventure, Journey screens, good night),
+                  chart (My Hiragana, character card), dojo, dressing, collections, grownups
 js/session.js     game shell, streaks, step-up moments, adventure planner
 js/learn.js       the path, pairs and levels, row stages, tutor pace, choices, trophies
-js/journey.js     Mochi's Journey: cities, trips, map, tickets, stamps, which book/painting opens where
+js/journey.js     Mochi's Journey: where Mochi is, the map screen, tickets, which book/painting opens where
+js/japan.js       the cities on both trips, the map drawing and the city stamps
 js/books.js, js/reader.js   picture books and the reader
 js/bedtime.js     daily play limit
 js/room.js, js/wardrobe.js  Mochi's room, looks and koban

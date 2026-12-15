@@ -18,7 +18,7 @@ const sayWord = (role, o) => A.say(`f_${role}`, o);
 
 // ---------------- Opening rules ----------------
 export const townOpen = (p) => S.settings().openAll || basicDone(p);
-const isToday = (t) => new Date(t).toDateString() === new Date().toDateString();
+const isToday = S.isToday;
 export const adventureDoneToday = (p) => (p.stamps || []).some((s) => isToday(s.date));
 export const townReadyNow = (p) => townOpen(p) && (S.settings().townFirst === false || S.settings().openAll || adventureDoneToday(p));
 const fam = (p) => topic(p, 'family');

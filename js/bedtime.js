@@ -2,6 +2,7 @@
 // sleepy and says good night, and that player's home stays asleep until tomorrow. A game that is
 // running is always allowed to finish first. A grown-up can add a bit more for today.
 import { dayKey } from './session.js';
+import { isToday } from './store.js';
 
 export const LIMITS = [
   { id: 'off', label: 'No limit' },
@@ -17,7 +18,6 @@ export const LIMITS = [
 export const limitOf = (p) => LIMITS.find((l) => l.id === p.limit) || LIMITS[0];
 
 const today = (p) => (p.days && p.days[dayKey()]) || {};
-const isToday = (t) => new Date(t).toDateString() === new Date().toDateString();
 // What has been played today: Adventures finished and minutes in the app.
 export function used(p) {
   return { adv: (p.stamps || []).filter((s) => isToday(s.date)).length, min: Math.floor((today(p).app || 0) / 60) };

@@ -6,7 +6,7 @@ import { countAnswer, addCoins, EARN, balance } from './wardrobe.js';
 import { kobanPill } from './ui.js';
 import * as A from './audio.js';
 import { introduced, updateTrophies, playableWords, onStepUp, stepOf, S, STEPS, MASTERED, isIntroduced, ensureUnits, currentUnit, nextUnit, unitLevel, rowUnits, reviewChars, units, hasSound, plainOf, reviewDue } from './learn.js';
-import { save } from './store.js';
+import { save, isToday, todayStr } from './store.js';
 import { arrivalDue, rowsLabel, unitsAt, openBooks } from './journey.js';
 import { BOOKS } from './books.js';
 
@@ -242,10 +242,9 @@ export function planAdventure(p) {
 
 // The first Adventure of the day opens with Mochi's review: the hiragana that are due
 // (see reviewDue), weakest first, about three minutes. Hearing and reading, then writing.
-const isToday = (t) => new Date(t).toDateString() === new Date().toDateString();
 export function dailyReview(p, skip = []) {
   if ((p.stamps || []).some((s) => isToday(s.date))) return null;
-  if (p.reviewDay === new Date().toDateString()) return null;
+  if (p.reviewDay === todayStr()) return null;
   const due = reviewDue(p, skip).slice(0, 8);
   if (due.length < 2) return null;
   const heard = due.filter(hasSound);

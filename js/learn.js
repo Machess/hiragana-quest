@@ -5,7 +5,7 @@
 // (hear → find, then see → say), then recall (write from memory), then words. Master needs
 // correct answers on 3 separate days, because spaced practice is what makes it stick.
 import { KANA, ROWS } from './data.js';
-import { save } from './store.js';
+import { save, todayStr as today } from './store.js';
 import { WORDS } from './vocab.js';
 
 export const STEPS = [
@@ -48,7 +48,6 @@ export function units(w) {
 export const hasSound = (h) => h !== 'っ';
 // The plain form of a marked kana (が → か, ぱ → は), or null.
 export const plainOf = (h) => (h.length === 1 && h.normalize('NFD').length > 1 ? h.normalize('NFD')[0] : null);
-const today = () => new Date().toDateString();
 
 export function charState(p, h) {
   let c = p.chars[h];
@@ -199,7 +198,8 @@ export function ensureUnits(p) {
   return p.units;
 }
 export const unitLevel = (p, u) => (ensureUnits(p)[u.id] || 0);
-// The pair being learned now: the first one that hasn't reached Level 3. null = all done.
+// The first pair that isn't gold (Level 3) yet: it decides where Mochi is on the Journey and
+// when an arrival day is due. null = all done. (What the next Adventure practises is nextUnit.)
 export const currentUnit = (p) => UNITS.find((u) => unitLevel(p, u) < 3) || null;
 
 // Has the practice for this level been done? (The level check still has to be passed.)
